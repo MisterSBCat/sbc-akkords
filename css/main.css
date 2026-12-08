@@ -15,7 +15,7 @@ body {
     font-size: 16px; /* Базовый размер текста */
     color: #FFFFFF; /* Белый цвет текста по умолчанию */
     background-color: #000000; /* Чёрный резервный фон */
-    background-image: url('../fon.png'); /* Фоновое изображение по умолчанию */
+    background-image: url('../fon.jpg'); /* Фоновое изображение по умолчанию */
     background-size: cover; /* Растягиваем фон на всю ширину с сохранением пропорций */
     background-position: center 0%; /* Выравнивание фона по центру сверху */
     background-repeat: no-repeat; /* Запрещаем повторение фоновой картинки */
