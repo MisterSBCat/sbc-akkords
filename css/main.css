@@ -15,7 +15,7 @@ body {
     font-size: 16px; /* Базовый размер текста */
     color: #FFFFFF; /* Белый цвет текста по умолчанию */
     background-color: #000000; /* Чёрный резервный фон */
-    background-image: url('../fon.jpg'); /* Фоновое изображение по умолчанию */
+    background-image: url('../fon.avif'); /* Фоновое изображение по умолчанию */
     background-size: cover; /* Растягиваем фон на всю ширину с сохранением пропорций */
     background-position: center 0%; /* Выравнивание фона по центру сверху */
     background-repeat: no-repeat; /* Запрещаем повторение фоновой картинки */
@@ -31,7 +31,7 @@ body {
 body.gradient-bg {
     background-color: #000000;
     background-image:
-        url('../fon.svg'),
+        url('../fon.wp2'),
         linear-gradient(135deg, #000000 0%, transparent 50%, #000000 100%),
         linear-gradient(45deg, #000000 0%, #E0FFFF 30%, #E0FFFF 50%, #E0FFFF 70%, #000000 100%);
     background-size: cover, cover, cover;
