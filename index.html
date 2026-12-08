@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sBc_Akkords</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/mobile-android.css">
+    <link rel="preload" href="fon.wp2" as="image">
+</head>
+<body>
+    <div id="main-container">
+
+        <div class="source-switcher">
+
+            <div class="source-logo active" id="tab-home" onclick="switchDatabase('home')" title="Главная страница">
+                <span class="sbc-title">Mr.</span>
+                <svg class="sbc-logo" viewBox="0 0 68 34">
+                    <!-- Крылья -->
+                    <path class="sbc-wing" d="M23 12 L2 12 L5 16 L23 16 M23 16 L6 16 L9 20 L23 20 M23 20 L11 20 L14 24 L24 24" />
+                    <path class="sbc-wing" d="M45 12 L66 12 L63 16 L45 16 M45 16 L62 16 L59 20 L45 20 M45 20 L57 20 L54 24 L44 24" />
+
+                    <!-- Голова кота -->
+                    <path class="sbc-head" d="M24 18 L24 5 L30 11 Q34 10 38 11 L44 5 L44 18 C44 24.5 39.5 29 34 29 C28.5 29 24 24.5 24 18 Z" />
+
+                    <!-- Уши (внутри) -->
+                    <polygon class="sbc-ear-inner" points="26,9.5 26,14 28.5,12" />
+                    <polygon class="sbc-ear-inner" points="42,9.5 42,14 39.5,12" />
+
+                    <!-- Глаза -->
+                    <path class="sbc-eye" d="M27.5 18 Q30 16 32.5 18 Q30 20 27.5 18 Z" />
+                    <path class="sbc-eye" d="M35.5 18 Q38 16 40.5 18 Q38 20 35.5 18 Z" />
+
+                    <!-- Зрачки -->
+                    <ellipse class="sbc-pupil" cx="30" cy="18" rx="0.6" ry="1.4" />
+                    <ellipse class="sbc-pupil" cx="38" cy="18" rx="0.6" ry="1.4" />
+
+                    <!-- Нос -->
+                    <polygon class="sbc-nose" points="34,23.5 32.5,21.5 35.5,21.5" />
+
+                    <!-- Усы -->
+                    <line class="sbc-whisker" x1="21" y1="21" x2="27" y2="22" />
+                    <line class="sbc-whisker" x1="21" y1="24" x2="27" y2="23.5" />
+                    <line class="sbc-whisker" x1="47" y1="21" x2="41" y2="22" />
+                    <line class="sbc-whisker" x1="47" y1="24" x2="41" y2="23.5" />
+                </svg>
+                <span class="sbc-title">Siberian Black Cat</span>
+            </div>
+
+            <button class="btn-tab" id="tab-internet" onclick="switchDatabase('internet')" title="Вся база мира">
+                <!-- Глобус с крыльями -->
+                <svg class="tab-logo" viewBox="0 0 68 34">
+                    <path d="M23 11 L2 11 L5 15 L23 15 M23 15 L6 15 L9 19 L23 19 M23 19 L11 19 L14 23 L24 23" />
+                    <path d="M45 11 L66 11 L63 15 L45 15 M45 15 L62 15 L59 19 L45 19 M45 19 L57 19 L54 23 L44 23" />
+                    <circle cx="34" cy="17" r="10.5" />
+                    <ellipse cx="34" cy="17" rx="4.5" ry="10.5" fill="none" />
+                    <line x1="23.5" y1="17" x2="44.5" y2="17" />
+                    <path d="M25.5 11.5 Q34 14 42.5 11.5" fill="none" />
+                    <path d="M25.5 22.5 Q34 20 42.5 22.5" fill="none" />
+                </svg>
+                <span>Все исполнители</span>
+            </button>
+
+            <button class="btn-tab" id="tab-favorites" onclick="switchDatabase('favorites')" title="Тобой избранное">
+                <!-- Сердце-череп с крыльями (глаза, нос и челюсть с зубами) -->
+                <svg class="tab-logo" viewBox="0 0 68 34">
+                    <path d="M23 11 L2 11 L5 15 L23 15 M23 15 L6 15 L9 19 L23 19 M23 19 L11 19 L14 23 L24 23" />
+                    <path d="M45 11 L66 11 L63 15 L45 15 M45 15 L62 15 L59 19 L45 19 M45 19 L57 19 L54 23 L44 23" />
+                    <path d="M34 10 C32.8 7.5 29.8 6.5 27 7.5 C24 8.6 23 12 23.8 15.5 C24.5 18.5 26.8 20.5 28.5 22.5 L28.5 29 L39.5 29 L39.5 22.5 C41.2 20.5 43.5 18.5 44.2 15.5 C45 12 44 8.6 41 7.5 C38.2 6.5 35.2 7.5 34 10 Z" />
+                    <line x1="31.2" y1="25" x2="31.2" y2="29" />
+                    <line x1="34" y1="25" x2="34" y2="29" />
+                    <line x1="36.8" y1="25" x2="36.8" y2="29" />
+                    <circle class="skull-hole" cx="29.8" cy="15.5" r="2.3" />
+                    <circle class="skull-hole" cx="38.2" cy="15.5" r="2.3" />
+                    <polygon class="skull-hole" points="34,18.2 32.5,21.2 35.5,21.2" />
+                </svg>
+                <span>Любимые песни</span>
+            </button>
+
+            <button class="btn-tab" id="tab-top" onclick="switchDatabase('top')" title="Подборка от мистера Siberian Black Cat">
+                <!-- Кот-череп с крыльями (уши, глаза, нос и челюсть с зубами) -->
+                <svg class="tab-logo" viewBox="0 0 68 34">
+                    <path d="M23 12 L2 12 L5 16 L23 16 M23 16 L6 16 L9 20 L23 20 M23 20 L11 20 L14 24 L24 24" />
+                    <path d="M45 12 L66 12 L63 16 L45 16 M45 16 L62 16 L59 20 L45 20 M45 20 L57 20 L54 24 L44 24" />
+                    <path d="M24 16 L24 5 L30 10.5 Q34 9.5 38 10.5 L44 5 L44 16 C44 19.5 41.5 22 40 23.5 L40 29.5 L28 29.5 L28 23.5 C26.5 22 24 19.5 24 16 Z" />
+                    <line x1="31" y1="25.5" x2="31" y2="29.5" />
+                    <line x1="34" y1="25.5" x2="34" y2="29.5" />
+                    <line x1="37" y1="25.5" x2="37" y2="29.5" />
+                    <circle class="skull-hole" cx="30" cy="16.2" r="2.3" />
+                    <circle class="skull-hole" cx="38" cy="16.2" r="2.3" />
+                    <polygon class="skull-hole" points="34,19 32.5,22 35.5,22" />
+                </svg>
+                <span>TOP Mr.sBc</span>
+            </button>
+
+            <button class="btn-tab" id="btn-toggle-search" onclick="toggleSearch()" title="Поиск по названию">
+                <span class="search-icon">🔍</span>
+                <span class="search-label">Поиск по названию</span>
+            </button>
+
+            <button class="btn-add-url hidden-el" id="btn-add-url" onclick="addByUrl()">➕ URL</button>
+
+            <div class="bg-switch-wrapper" title="Включить или выключить фоновый рисунок">
+                <span class="bg-switch-label">Фон</span>
+                <label class="ios-switch">
+                    <input type="checkbox" id="toggle-bg-btn" checked>
+                    <span class="ios-slider"></span>
+                </label>
+            </div> 
+
+        </div>
+        <div id="alphabet-panel">
+            <div class="alpha-group" id="alpha-en"></div>
+            <div class="alpha-group" id="alpha-ru"></div>
+        </div>
+
+        <div id="search-panel">
+            <input type="text" id="search-input" placeholder="Введите название песни или имя исполнителя..." oninput="onSearchInput()">
+            <button class="btn" onclick="clearSearch()" title="Очистить поиск">✕</button>
+        </div>
+
+        <div class="header-bar">
+            <div class="header-title-wrap">
+                <button class="btn hidden-el" id="btn-back-artists" onclick="goBack()">← Назад</button>
+                <h1 id="list-title">Знаменитые исполнители</h1>
+            </div>
+        </div>
+
+        <div class="content-body">
+            <ul id="song-list"></ul>
+            <div id="global-songs-section" class="global-songs-sec hidden-el">
+                <div class="header-bar">
+                    <h1 id="global-songs-title">Все песни</h1>
+                </div>
+                <ul id="global-songs-list"></ul>
+            </div>
+        </div>
+
+        <div class="bottom-fixed-area">
+            <div id="pagination-panel" class="pagination-panel"></div>
+
+            <!-- Нижняя панель с логотипом и ссылками -->
+            <div class="source-switcher footer-bar">
+                <div class="source-logo footer-logo">
+                    <div class="footer-brand">
+                        <span class="sbc-title">Mr.</span>
+                        <svg class="sbc-logo" viewBox="0 0 68 34">
+                            <!-- Крылья -->
+                            <path class="sbc-wing" d="M23 12 L2 12 L5 16 L23 16 M23 16 L6 16 L9 20 L23 20 M23 20 L11 20 L14 24 L24 24" />
+                            <path class="sbc-wing" d="M45 12 L66 12 L63 16 L45 16 M45 16 L62 16 L59 20 L45 20 M45 20 L57 20 L54 24 L44 24" />
+
+                            <!-- Голова кота -->
+                            <path class="sbc-head" d="M24 18 L24 5 L30 11 Q34 10 38 11 L44 5 L44 18 C44 24.5 39.5 29 34 29 C28.5 29 24 24.5 24 18 Z" />
+
+                            <!-- Уши (внутри) -->
+                            <polygon class="sbc-ear-inner" points="26,9.5 26,14 28.5,12" />
+                            <polygon class="sbc-ear-inner" points="42,9.5 42,14 39.5,12" />
+
+                            <!-- Глаза -->
+                            <path class="sbc-eye" d="M27.5 18 Q30 16 32.5 18 Q30 20 27.5 18 Z" />
+                            <path class="sbc-eye" d="M35.5 18 Q38 16 40.5 18 Q38 20 35.5 18 Z" />
+
+                            <!-- Зрачки -->
+                            <ellipse class="sbc-pupil" cx="30" cy="18" rx="0.6" ry="1.4" />
+                            <ellipse class="sbc-pupil" cx="38" cy="18" rx="0.6" ry="1.4" />
+
+                            <!-- Нос -->
+                            <polygon class="sbc-nose" points="34,23.5 32.5,21.5 35.5,21.5" />
+
+                            <!-- Усы -->
+                            <line class="sbc-whisker" x1="21" y1="21" x2="27" y2="22" />
+                            <line class="sbc-whisker" x1="21" y1="24" x2="27" y2="23.5" />
+                            <line class="sbc-whisker" x1="47" y1="21" x2="41" y2="22" />
+                            <line class="sbc-whisker" x1="47" y1="24" x2="41" y2="23.5" />
+                        </svg>
+                        <span class="sbc-title">SBCat___сайт: ".../sbc-akkords/" 2026 ©</span>
+                    </div>
+
+                    <div class="footer-links">
+                        <a href="#" onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('contacts-modal').style.display='flex';" class="sbc-title footer-link">Контакты Mr.SBCat</a>
+                        <a href="#" onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('legal-modal').style.display='flex';" class="sbc-title footer-link">Правовая информация</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div id="song-modal">
+        <div class="modal-header">
+            <div class="modal-title-group">
+                <h2 id="modal-title">Название песни</h2>
+                <button type="button" id="modal-fav-btn" class="btn-fav" onclick="toggleModalFavorite()" title="Добавить в любимые">
+                    <svg viewBox="0 0 68 34">
+                        <path d="M23 11 L2 11 L5 15 L23 15 M23 15 L6 15 L9 19 L23 19 M23 19 L11 19 L14 23 L24 23" />
+                        <path d="M45 11 L66 11 L63 15 L45 15 M45 15 L62 15 L59 19 L45 19 M45 19 L57 19 L54 23 L44 23" />
+                        <path d="M24 14 C24 5.5, 44 5.5, 44 14 C44 19, 41.5 22, 40 24 L40 29.5 L28 29.5 L28 24 C26.5 22, 24 19, 24 14 Z" />
+                        <line x1="31" y1="25.5" x2="31" y2="29.5" />
+                        <line x1="34" y1="25.5" x2="34" y2="29.5" />
+                        <line x1="37" y1="25.5" x2="37" y2="29.5" />
+                        <circle class="skull-hole" cx="30" cy="15.5" r="2.4" />
+                        <circle class="skull-hole" cx="38" cy="15.5" r="2.4" />
+                        <polygon class="skull-hole" points="34,18.5 32.5,21.5 35.5,21.5" />
+                    </svg>
+                </button>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="changeTranspose(-1)" title="Понизить тональность на полутон">&#9837;</button>
+                <span id="transpose-display" class="control-val">0</span>
+                <button class="btn" onclick="changeTranspose(1)" title="Повысить тональность на полутон">&#9839;</button>
+                <span class="controls-divider"></span>
+                <button class="btn" onclick="changeFontSize(-1)" title="Уменьшить шрифт">A-</button>
+                <span id="font-size-display" class="control-val">16</span>
+                <button class="btn" onclick="changeFontSize(1)" title="Увеличить шрифт">A+</button>
+                <span class="controls-divider"></span>
+                <button class="btn" id="btn-columns" onclick="cycleColumns()" title="Изменить количество столбцов (3, 4 или 5)">Столбцы: 3</button>
+                <button class="btn btn-close" onclick="closeModal()">✕ Закрыть (Esc)</button>
+            </div>
+        </div>
+        <div id="song-text-wrapper"></div>
+    </div>
+
+    <script src="https://storage.yandexcloud.net/sbc-base-songs/my_top/songs_list.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/chords.js"></script>
+    <script src="js/internet_index.js"></script>
+    <script src="js/all_songs_index.js"></script>
+    <script src="js/crypto-loader.js"></script>
+    <script src="js/app.js"></script>
+
+    <div id="contacts-modal" class="info-modal-overlay" onclick="if(event.target === this) this.style.display='none';">
+        <div class="info-modal-box info-modal-box--sm">
+            <div class="info-modal-header">
+                <h3>Контакты Mr.Siberian Black Cat</h3>
+            </div>
+            <ul class="info-modal-list">
+                <li>Почта: <a href="mailto:mr.sbcat.help@gmail.com" class="info-modal-link">mr.sbcat.help@gmail.com</a></li>
+                <li>Телеграмм: <a href="#" target="_blank" rel="noopener noreferrer" class="info-modal-link">Написать в Telegram</a></li>
+                <li>Ватсап: <a href="#" target="_blank" rel="noopener noreferrer" class="info-modal-link">Написать в WhatsApp</a></li>
+                <li>Макс: <a href="#" target="_blank" rel="noopener noreferrer" class="info-modal-link">Написать в Max</a></li>
+            </ul>
+            <div class="info-modal-footer">
+                <button type="button" class="info-modal-btn" onclick="document.getElementById('contacts-modal').style.display='none';">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="legal-modal" class="info-modal-overlay" onclick="if(event.target === this) this.style.display='none';">
+        <div class="info-modal-box info-modal-box--lg">
+            <div class="info-modal-header">
+                <h3>Правовая информация / Для правообладателей</h3>
+            </div>
+            <ul class="info-modal-list">
+                <li>Ресурс носит исключительно справочно-образовательный и некоммерческий характер (ст. 1274 ГК РФ).</li>
+                <li>На сайте <strong>отсутствуют</strong> тексты песен, фонограммы, нотные записи и табулатуры — представлены только общедоступные гармонические сетки (последовательности аккордов) для обучения игре на музыкальных инструментах.</li>
+                <li>По первому обращению правообладателя на почту <a href="mailto:mr.sbcat.help@gmail.com" class="info-modal-link">mr.sbcat.help@gmail.com</a> любая карточка будет удалена в течение 24 часов.</li>
+            </ul>
+            <div class="info-modal-footer">
+                <button type="button" class="info-modal-btn" onclick="document.getElementById('legal-modal').style.display='none';">Понятно</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
