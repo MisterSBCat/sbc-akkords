@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/mobile-android.css">
     <link rel="preload" href="fon.avif" as="image" type="image/avif">
+    <link rel="manifest" href="/sbc-akkords/manifest.json">
+    <meta name="theme-color" content="#121212">
 </head>
 <body>
     <div id="main-container">
@@ -260,6 +262,13 @@
             </div>
         </div>
     </div>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sbc-akkords/sw.js', { scope: '/sbc-akkords/' });
+            });
+        }
+    </script>
 
 </body>
 </html>
