@@ -349,22 +349,20 @@
     }
 
     /* 8. МОДАЛЬНОЕ ОКНО С ТЕКСТОМ И АККОРДАМИ ПЕСНИ (НА ВЕСЬ ЭКРАН ANDROID) */
-#song-modal {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100dvh;
-    border-radius: 0;
-    border: none;
-    padding-top: calc(10px + env(safe-area-inset-top));
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
-    padding-left: 12px;
-    padding-right: 12px;
-}
-
+    #song-modal {
+        flex-direction: column;
+        overflow: hidden;
+        top: 0; /* Прижимаем к верхнему краю экрана */
+        left: 0; /* Прижимаем к левому краю */
+        width: 100vw; /* На всю ширину */
+        height: 100dvh; /* На всю динамическую высоту экрана */
+        border-radius: 0; /* Убираем скругление углов */
+        border: none; /* Убираем рамку */
+        padding-top: calc(10px + env(safe-area-inset-top)); /* Отступ под камеру сверху */
+        padding-bottom: calc(10px + env(safe-area-inset-bottom)); /* Отступ под панель жестов снизу */
+        padding-left: 12px; /* Левый отступ */
+        padding-right: 12px; /* Правый отступ */
+    }
 
     .modal-header {
         padding-bottom: 8px; /* Компактный отступ под шапкой песни */
