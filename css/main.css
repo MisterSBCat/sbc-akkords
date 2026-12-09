@@ -31,7 +31,7 @@ body {
 body.gradient-bg {
     background-color: #000000;
     background-image: 
-        url('../fon_black.avif')
+        url('../fon_black.avif'),
         linear-gradient(135deg, #000000 0%, transparent 50%, #000000 100%), 
         linear-gradient(45deg, #000000 0%, #E0FFFF 30%, #E0FFFF 50%, #E0FFFF 70%, #000000 100%);
     background-size: cover;
