@@ -14,6 +14,7 @@
         inset: 0;
         width: 100%;
         height: 100%;
+        height: 100dvh;
         overflow: hidden;
         overscroll-behavior: none;
         -webkit-tap-highlight-color: transparent;
@@ -72,20 +73,20 @@
     /* 2. ГЛАВНЫЙ КОНТЕЙНЕР С ВНУТРЕННЕЙ ПРОКРУТКОЙ И УЧЁТОМ ВЫРЕЗОВ ЭКРАНА */
     #main-container {
         position: relative;
-        display: flex;
-        flex-direction: column;
         width: 100%;
         height: 100%;
         min-height: 0;
         margin: 0;
         border-radius: 0;
         border: none;
+        display: flex;
+        flex-direction: column;
         overflow-y: auto;
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
         padding-top: calc(10px + env(safe-area-inset-top));
-        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
         padding-left: calc(12px + env(safe-area-inset-left));
         padding-right: calc(12px + env(safe-area-inset-right));
     }
@@ -272,14 +273,8 @@
     .bottom-fixed-area {
         margin-top: auto;
         padding-top: 8px;
+        padding-bottom: calc(64px + env(safe-area-inset-bottom));
         gap: 8px;
-    }
-
-    /* Скрываем кнопку скачивания APK внутри самого установленного приложения */
-    @media all and (display-mode: standalone) {
-        a[href$=".apk"] {
-            display: none !important;
-        }
     }
 
     .pagination-panel {
@@ -329,7 +324,7 @@
     .footer-logo {
         flex-direction: column;
         align-items: center;
-        gap: 4px;
+        gap: 6px;
         width: 100%;
     }
 
@@ -352,9 +347,10 @@
     .footer-links {
         margin-left: 0;
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 18px;
+        gap: 6px 14px;
         width: 100%;
     }
 
@@ -502,5 +498,20 @@
 
     .song-column {
         font-size: 13px;
+    }
+}
+
+/* 11. РЕЖИМ УСТАНОВЛЕННОГО ANDROID-ПРИЛОЖЕНИЯ (TWA / STANDALONE) */
+@media all and (display-mode: standalone) {
+    a[href$=".apk"] {
+        display: none !important;
+    }
+
+    #main-container {
+        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    }
+
+    .bottom-fixed-area {
+        padding-bottom: 4px !important;
     }
 }
