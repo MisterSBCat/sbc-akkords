@@ -58,15 +58,16 @@
         -webkit-user-select: none;
     }
 
-    /* На телефонах убираем залипание :hover и :focus, возвращая стандартный вид неактивной вкладки */
-    @media (hover: none) {
-        .btn-tab:not(.active):hover,
-        .btn-tab:not(.active):focus {
-            outline: none !important;
-            box-shadow: none !important;
-            border-color: rgba(255, 255, 255, 0.25) !important; /* сюда подставим твой родной цвет рамки из main.css */
-        }
+/* На телефонах убираем залипание :hover и :focus, возвращая родной стиль .btn-tab из main.css */
+@media (hover: none) {
+    .btn-tab:not(.active):hover,
+    .btn-tab:not(.active):focus {
+        background-color: rgba(0, 0, 0, 0.25) !important;
+        border: 1px solid #FFFFFF !important;
+        box-shadow: none !important;
+        outline: none !important;
     }
+}
 
     /* 2. ГЛАВНЫЙ КОНТЕЙНЕР С УЧЁТОМ ВЫРЕЗОВ ЭКРАНА И НИЖНЕЙ ПОЛОСЫ ЖЕСТОВ ANDROID */
     #main-container {
@@ -262,25 +263,44 @@
         gap: 8px; /* Расстояние между пагинацией и футером */
     }
 
-    .pagination-panel {
-        width: 100%;
-        flex-wrap: nowrap;
-        justify-content: space-between;
-        gap: 2px;
-    }
+.pagination-panel {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 3px;
+}
 
-    .page-btn {
-        flex: 1 1 auto;
-        min-width: 26px;
-        min-height: 34px;
-        padding: 4px 5px;
-        font-size: 12px;
-    }
+.page-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 34px;
+    padding: 4px 2px;
+    font-size: 12px;
+    white-space: nowrap;
+}
 
-    .page-dots {
-        font-size: 11px;
-        padding: 0 1px;
-    }
+/* Укорачиваем кнопки "← Назад" и "Вперёд →" на телефоне до стрелок */
+.page-btn:first-child {
+    font-size: 0;
+}
+.page-btn:first-child::before {
+    content: "←";
+    font-size: 14px;
+}
+.page-btn:last-child {
+    font-size: 0;
+}
+.page-btn:last-child::before {
+    content: "→";
+    font-size: 14px;
+}
+
+.page-dots {
+    font-size: 11px;
+    padding: 0 1px;
+    flex: 0 0 auto;
+}
+
 
     /* Компактная нижняя панель (футер) в 2 аккуратные строки */
     .source-switcher.footer-bar {
@@ -329,18 +349,22 @@
     }
 
     /* 8. МОДАЛЬНОЕ ОКНО С ТЕКСТОМ И АККОРДАМИ ПЕСНИ (НА ВЕСЬ ЭКРАН ANDROID) */
-    #song-modal {
-        top: 0; /* Прижимаем к верхнему краю экрана */
-        left: 0; /* Прижимаем к левому краю */
-        width: 100vw; /* На всю ширину */
-        height: 100dvh; /* На всю динамическую высоту экрана */
-        border-radius: 0; /* Убираем скругление углов */
-        border: none; /* Убираем рамку */
-        padding-top: calc(10px + env(safe-area-inset-top)); /* Отступ под камеру сверху */
-        padding-bottom: calc(10px + env(safe-area-inset-bottom)); /* Отступ под панель жестов снизу */
-        padding-left: 12px; /* Левый отступ */
-        padding-right: 12px; /* Правый отступ */
-    }
+#song-modal {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
 
     .modal-header {
         padding-bottom: 8px; /* Компактный отступ под шапкой песни */
