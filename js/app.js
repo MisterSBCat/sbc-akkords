@@ -495,6 +495,14 @@ function showInternetArtists() {
     document.getElementById('btn-back-artists').style.display = 'none';
     document.getElementById('song-list').classList.remove('home-grid');
 
+    if (window.internetArtists && window.internetArtists.length > 0) {
+        renderArtistsList();
+        renderAlphabetButtons();
+        window.scrollTo(0, savedArtistsScrollY);
+        updateBackgroundScroll();
+        return;
+    }
+
     var oldScript = document.getElementById('dynamic-db-script');
     if (oldScript) oldScript.remove();
 
@@ -1224,5 +1232,30 @@ function renderGlobalSongsSearch() {
 window.addEventListener('scroll', updateBackgroundScroll, { passive: true });
 window.addEventListener('resize', updateBackgroundScroll);
 
+function preloadBackgroundDatabases() {
+    setTimeout(function() {
+        if (!window.internetArtists) {
+            var s1 = document.createElement('script');
+            s1.src = 'js/internet_index.js';
+            s1.onload = function() {
+                if (currentDbMode === 'internet-artists') {
+                    renderArtistsList();
+                    renderAlphabetButtons();
+                }
+                if (!window.allSongsIndex) {
+                    var s2 = document.createElement('script');
+                    s2.src = 'js/all_songs_index.js';
+                    s2.onload = function() {
+                        if (currentSearchQuery) renderGlobalSongsSearch();
+                    };
+                    document.body.appendChild(s2);
+                }
+            };
+            document.body.appendChild(s1);
+        }
+    }, 1000);
+}
+
 switchDatabase('home');
 updateBackgroundScroll();
+preloadBackgroundDatabases();
