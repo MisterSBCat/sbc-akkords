@@ -14,18 +14,21 @@ var CHORD_MAP = {
     'H': 11, 'Cb': 11
 };
 
+var RX_SEP = /[\s()|\[\]]+/;
+var RX_SINGLE_CHORD = /^[A-H][#b]?(?:m|maj|min|dim|aug|sus|add|\+|\-|\d)*(?:\/[A-H][#b]?)?$/;
+var RX_TRANSPOSE = /(^|[\s(|\[])([A-H][#b]?)([^\/\s)|\]\n]*)(?:\/([A-H][#b]?))?( *)(?=$|[\s)|\]])/g;
+var RX_HIGHLIGHT = /(^|[\s(|\[])([A-H][#b]?(?:m|maj|min|dim|aug|sus|add|\+|\-|\d)*(?:\/[A-H][#b]?)?)(?=$|[\s)|\]])/g;
+
 function isChordLine(line) {
     if (!line || line.trim().length === 0) return true;
     var cleanedLine = line.replace(/\s+-\s+/g, ' ');
-    var sepRx = new RegExp("[\\s()|\\[\\]]+");
-    var tokens = cleanedLine.trim().split(sepRx);
-    var singleChordRegex = new RegExp("^[A-H][#b]?(?:m|maj|min|dim|aug|sus|add|\\+|\\-|\\d)*(?:\\/[A-H][#b]?)?$");
-    
+    var tokens = cleanedLine.trim().split(RX_SEP);
+
     var hasAtLeastOneChord = false;
     for (var i = 0; i < tokens.length; i++) {
         var token = tokens[i];
         if (token.length === 0 || token === "-") continue;
-        if (!singleChordRegex.test(token)) {
+        if (!RX_SINGLE_CHORD.test(token)) {
             return false;
         }
         hasAtLeastOneChord = true;
@@ -43,9 +46,8 @@ function shiftNote(note, semitones) {
 
 function transposeLine(line, semitones) {
     if (semitones === 0) return line;
-    var pattern = "(^|[\\s(|\\[])([A-H][#b]?)([^\\/\\s)|\\]\\n]*)(?:\\/([A-H][#b]?))?( *)(?=$|[\\s)|\\]])";
-    var rx = new RegExp(pattern, "g");
-    return line.replace(rx, function(match, prefix, root, suffix, bass, spaces) {
+    RX_TRANSPOSE.lastIndex = 0;
+    return line.replace(RX_TRANSPOSE, function(match, prefix, root, suffix, bass, spaces) {
         var oldChord = root + suffix + (bass ? '/' + bass : '');
         var newRoot = shiftNote(root, semitones);
         var newBass = bass ? '/' + shiftNote(bass, semitones) : '';
@@ -75,9 +77,8 @@ function highlightChordsInLine(line) {
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
 
-    var pattern = "(^|[\\s(|\\[])([A-H][#b]?(?:m|maj|min|dim|aug|sus|add|\\+|\\-|\\d)*(?:\\/[A-H][#b]?)?)(?=$|[\\s)|\\]])";
-    var rx = new RegExp(pattern, "g");
-    return safeLine.replace(rx, '$1<span class="chord">$2</span>');
+    RX_HIGHLIGHT.lastIndex = 0;
+    return safeLine.replace(RX_HIGHLIGHT, '$1<span class="chord">$2</span>');
 }
 
 function changeTranspose(delta) {

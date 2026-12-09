@@ -11,6 +11,15 @@ var currentRawText = "";
 var currentTranspose = 0;
 var currentColumns = 3;
 
+var CLOUD_BASE_URL = 'https://yandexcloud.net';
+var INTERNET_INDEX_URL = CLOUD_BASE_URL + 'internet_index.js';
+var ALL_SONGS_INDEX_URL = CLOUD_BASE_URL + 'all_songs_index.js';
+
+var _isInternetIndexLoading = false;
+var _isAllSongsIndexLoading = false;
+var _artistPacksCache = {};
+var _searchDebounceTimer = null;
+
 // --- Универсальные помощники для совместимости форматов (объекты, массивы, числа) ---
 function getItemName(item) {
     if (!item) return "";
@@ -87,11 +96,27 @@ function getParsedAllSongs() {
 }
 // -----------------------------------------------------------------------------
 
-var topSongsList = window.songsList ? window.songsList.map(function(s) {
-    var title = getItemName(s);
-    var file = getSongFile(s);
-    return { title: title, file: file, fullPath: 'https://storage.yandexcloud.net/sbc-base-songs/my_top/' + file, isTop: true };
-}) : [];
+var _cachedTopSongsList = null;
+
+function getTopSongsList() {
+    if (_cachedTopSongsList && _cachedTopSongsList.length > 0) {
+        return _cachedTopSongsList;
+    }
+    if (window.songsList && Array.isArray(window.songsList)) {
+        _cachedTopSongsList = window.songsList.map(function(s) {
+            var title = getItemName(s);
+            var file = getSongFile(s);
+            return {
+                title: title,
+                file: file,
+                fullPath: CLOUD_BASE_URL + 'my_top/' + file,
+                isTop: true
+            };
+        });
+        return _cachedTopSongsList;
+    }
+    return [];
+}
 
 var currentDbMode = 'home';
 var currentGenre = 'rock';
@@ -99,18 +124,19 @@ var currentArtistFolder = "";
 var currentArtistName = "";
 var previousMode = 'home';
 
-var activeSongsList = topSongsList;
+var activeSongsList = [];
 var currentLetterFilter = null;
 var currentSearchQuery = "";
 
 var currentPage = 1;
-var ITEMS_PER_PAGE = 180; // 6 колонок x 30 строк для всех вкладок
-var MIN_SEARCH_LENGTH = 3;  // Минимальное количество символов для поиска
+var ITEMS_PER_PAGE = 180;
+var MIN_SEARCH_LENGTH = 3;
 
 var EN_LETTERS = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 var RU_LETTERS = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".split("");
 
 var currentOpenedSong = null;
+
 
 function updateModalFavButton(song) {
     var favBtn = document.getElementById('modal-fav-btn');
@@ -165,24 +191,33 @@ function toggleSearch() {
 }
 
 function onSearchInput() {
-    var input = document.getElementById('search-input');
-    var rawVal = input ? input.value.trim().toLowerCase().replace(/ё/g, "е") : "";
-    currentPage = 1;
-
-    if (rawVal.length > 0 && rawVal.length < MIN_SEARCH_LENGTH) {
-        currentSearchQuery = "";
-        var titleEl = document.getElementById('list-title');
-        if (titleEl) {
-            titleEl.textContent = 'Поиск: введите ещё ' + (MIN_SEARCH_LENGTH - rawVal.length) + ' симв. (минимум ' + MIN_SEARCH_LENGTH + ')';
-        }
-        return;
+    if (_searchDebounceTimer) {
+        clearTimeout(_searchDebounceTimer);
     }
 
-    currentSearchQuery = rawVal;
-    applyCurrentListRender();
+    _searchDebounceTimer = setTimeout(function() {
+        var input = document.getElementById('search-input');
+        var rawVal = input ? input.value.trim().toLowerCase().replace(/ё/g, "е") : "";
+        currentPage = 1;
+
+        if (rawVal.length > 0 && rawVal.length < MIN_SEARCH_LENGTH) {
+            currentSearchQuery = "";
+            var titleEl = document.getElementById('list-title');
+            if (titleEl) {
+                titleEl.textContent = 'Поиск: введите ещё ' + (MIN_SEARCH_LENGTH - rawVal.length) + ' симв. (минимум ' + MIN_SEARCH_LENGTH + ')';
+            }
+            return;
+        }
+
+        currentSearchQuery = rawVal;
+        applyCurrentListRender();
+    }, 180);
 }
 
 function clearSearch() {
+    if (_searchDebounceTimer) {
+        clearTimeout(_searchDebounceTimer);
+    }
     var input = document.getElementById('search-input');
     if (input) input.value = "";
     currentSearchQuery = "";
@@ -216,7 +251,6 @@ function addByUrl() {
     }
     window.location.href = "mytabs://" + encodeURIComponent(cleanUrl);
 }
-
 
 function getFilterFirstChar(rawTitle) {
     var str = (rawTitle || "").trim();
@@ -312,7 +346,7 @@ function switchDatabase(mode) {
         currentDbMode = 'top';
         currentArtistFolder = "";
         currentArtistName = "";
-        activeSongsList = topSongsList;
+        activeSongsList = getTopSongsList();
         document.getElementById('btn-back-artists').style.display = 'none';
         renderList("TOP Mr.SBCat");
         renderAlphabetButtons();
@@ -344,12 +378,18 @@ function loadHomeRockArtists() {
     document.getElementById('btn-back-artists').style.display = 'none';
     document.getElementById('song-list').classList.add('home-grid');
 
+    if (window.genreArtists && window.genreArtists.length > 0) {
+        renderHomeCards();
+        renderAlphabetButtons();
+        return;
+    }
+
     var oldScript = document.getElementById('dynamic-genre-script');
     if (oldScript) oldScript.remove();
 
     var script = document.createElement('script');
     script.id = 'dynamic-genre-script';
-    script.src = 'home/rock.js?t=' + new Date().getTime();
+    script.src = 'home/rock.js';
 
     script.onload = function() {
         renderHomeCards();
@@ -479,6 +519,7 @@ function goBack() {
 }
 
 
+
 var savedArtistsScrollY = 0;
 
 function showInternetArtists() {
@@ -504,24 +545,33 @@ function showInternetArtists() {
         return;
     }
 
+    if (_isInternetIndexLoading) return;
+    _isInternetIndexLoading = true;
+
+    document.getElementById('list-title').textContent = 'Загрузка списка исполнителей...';
+
     var oldScript = document.getElementById('dynamic-db-script');
     if (oldScript) oldScript.remove();
 
     var script = document.createElement('script');
     script.id = 'dynamic-db-script';
-    script.src = 'js/internet_index.js';
+    script.src = INTERNET_INDEX_URL;
 
     script.onload = function() {
-        renderArtistsList();
-        renderAlphabetButtons();
-        window.scrollTo(0, savedArtistsScrollY);
-        updateBackgroundScroll();
+        _isInternetIndexLoading = false;
+        if (currentDbMode === 'internet-artists') {
+            renderArtistsList();
+            renderAlphabetButtons();
+            window.scrollTo(0, savedArtistsScrollY);
+            updateBackgroundScroll();
+        }
     };
 
     script.onerror = function() {
-        document.getElementById('list-title').textContent = 'base_songs';
+        _isInternetIndexLoading = false;
+        document.getElementById('list-title').textContent = 'Ошибка загрузки';
         document.getElementById('song-list').innerHTML =
-            '<li>Файл «js/internet_index.js» не найден. Нажмите «➕ URL» для загрузки первого исполнителя.</li>';
+            '<li>Не удалось загрузить «internet_index.js» из Яндекс Облака. Нажмите «➕ URL» для загрузки первого исполнителя.</li>';
         renderPagination(1);
         renderAlphabetButtons();
     };
@@ -664,6 +714,7 @@ function changePage(newPage) {
 }
 
 
+
 function normalizeArtistStr(str) {
     return (str || "")
         .toLowerCase()
@@ -672,6 +723,7 @@ function normalizeArtistStr(str) {
 }
 
 var cachedInternetArtists = [];
+var _artistSongsListCache = {};
 
 function findRealArtistFolder(artist) {
     var artistName = getItemName(artist);
@@ -751,7 +803,7 @@ function openArtistFolder(artist, modeOverride) {
     currentDbMode = modeOverride || 'internet-songs';
     var resolvedFolder = findRealArtistFolder(artist);
 
-    currentArtistFolder = 'https://storage.yandexcloud.net/sbc-base-songs/' + resolvedFolder + '/';
+    currentArtistFolder = CLOUD_BASE_URL + resolvedFolder + '/';
     currentArtistName = artistName;
     currentLetterFilter = null;
     currentSearchQuery = "";
@@ -760,15 +812,29 @@ function openArtistFolder(artist, modeOverride) {
     var searchInput = document.getElementById('search-input');
     if (searchInput) searchInput.value = "";
 
+    var listUrl = currentArtistFolder + 'songs_list.js';
+
+    if (_artistSongsListCache[listUrl]) {
+        activeSongsList = _artistSongsListCache[listUrl];
+        document.getElementById('btn-back-artists').style.display = 'inline-block';
+        renderList(artistName);
+        renderAlphabetButtons();
+        window.scrollTo(0, 0);
+        updateBackgroundScroll();
+        return;
+    }
+
     var oldScript = document.getElementById('dynamic-db-script');
     if (oldScript) oldScript.remove();
 
     var script = document.createElement('script');
     script.id = 'dynamic-db-script';
-    script.src = currentArtistFolder + 'songs_list.js?t=' + new Date().getTime();
+    script.src = listUrl;
 
     script.onload = function() {
-        activeSongsList = window.songsList || [];
+        var loaded = window.songsList || [];
+        _artistSongsListCache[listUrl] = loaded;
+        activeSongsList = loaded;
         document.getElementById('btn-back-artists').style.display = 'inline-block';
         renderList(artistName);
         renderAlphabetButtons();
@@ -788,6 +854,7 @@ function openArtistFolder(artist, modeOverride) {
 
     document.body.appendChild(script);
 }
+
 
 
 function renderList(customPrefix) {
@@ -929,6 +996,8 @@ function renderList(customPrefix) {
     triggerListFadeIn();
 }
 
+
+
 window._loadedArtistPackUrl = null;
 
 function findSongTextInPack(packData, songKey, songTitle) {
@@ -962,7 +1031,6 @@ function findSongTextInPack(packData, songKey, songTitle) {
     return null;
 }
 
-
 function loadSong(song, forcePublic) {
     var songTitle = getItemName(song);
     var songFile = getSongFile(song);
@@ -987,10 +1055,12 @@ function loadSong(song, forcePublic) {
     updateColumnsButton();
 
     var masterPass = (!forcePublic && typeof getSecretMasterKey === 'function') ? getSecretMasterKey() : "";
-    var targetPackUrl = masterPass ? packPath.replace(/^https:\/\/storage\.yandexcloud\.net\/sbc-base-songs\//, 'https://storage.yandexcloud.net/sbc-base-songs-enc/') : packPath;
+    var targetPackUrl = masterPass
+        ? packPath.replace(/^https:\/\/storage\.yandexcloud\.net\/sbc-base-songs\//, 'https://yandexcloud.net')
+        : packPath;
 
-    if (window._loadedArtistPackUrl === targetPackUrl && window.artistSongsData) {
-        var cachedText = findSongTextInPack(window.artistSongsData, songKey, songTitle);
+    if (_artistPacksCache[targetPackUrl]) {
+        var cachedText = findSongTextInPack(_artistPacksCache[targetPackUrl], songKey, songTitle);
         if (cachedText !== null) {
             document.getElementById('modal-title').textContent = songTitle;
             currentRawText = cachedText.replace(/^\s*\n/, '');
@@ -1025,6 +1095,9 @@ function loadSong(song, forcePublic) {
             }
         }
 
+        if (window.artistSongsData) {
+            _artistPacksCache[targetPackUrl] = window.artistSongsData;
+        }
         window._loadedArtistPackUrl = targetPackUrl;
         var text = findSongTextInPack(window.artistSongsData, songKey, songTitle);
 
@@ -1189,7 +1262,7 @@ function renderGlobalSongsSearch() {
             var songObj = {
                 title: songTitle,
                 file: songFile,
-                fullPath: 'https://storage.yandexcloud.net/sbc-base-songs/' + songFolder + '/' + songFile
+                fullPath: CLOUD_BASE_URL + songFolder + '/' + songFile
             };
 
             var li = document.createElement('li');
@@ -1235,26 +1308,37 @@ window.addEventListener('resize', updateBackgroundScroll);
 
 function preloadBackgroundDatabases() {
     setTimeout(function() {
-        if (!window.internetArtists) {
+        if (!window.internetArtists && !_isInternetIndexLoading) {
+            _isInternetIndexLoading = true;
             var s1 = document.createElement('script');
-            s1.src = 'js/internet_index.js';
+            s1.src = INTERNET_INDEX_URL;
             s1.onload = function() {
+                _isInternetIndexLoading = false;
                 if (currentDbMode === 'internet-artists') {
                     renderArtistsList();
                     renderAlphabetButtons();
                 }
-                if (!window.allSongsIndex) {
-                    var s2 = document.createElement('script');
-                    s2.src = 'js/all_songs_index.js';
-                    s2.onload = function() {
-                        if (currentSearchQuery) renderGlobalSongsSearch();
-                    };
-                    document.body.appendChild(s2);
-                }
+                loadAllSongsIndexBg();
             };
+            s1.onerror = function() { _isInternetIndexLoading = false; };
             document.body.appendChild(s1);
+        } else {
+            loadAllSongsIndexBg();
         }
     }, 1000);
+}
+
+function loadAllSongsIndexBg() {
+    if (window.allSongsIndex || _isAllSongsIndexLoading) return;
+    _isAllSongsIndexLoading = true;
+    var s2 = document.createElement('script');
+    s2.src = ALL_SONGS_INDEX_URL;
+    s2.onload = function() {
+        _isAllSongsIndexLoading = false;
+        if (currentSearchQuery) renderGlobalSongsSearch();
+    };
+    s2.onerror = function() { _isAllSongsIndexLoading = false; };
+    document.body.appendChild(s2);
 }
 
 switchDatabase('home');
