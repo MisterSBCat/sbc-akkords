@@ -23,19 +23,19 @@
         min-height: 100dvh;
         overflow-y: auto;
 
-        /* 100lvh фиксирует размер по максимальному экрану — фон больше не прыгает при скрытии строки браузера */
         background-size: auto 100vh;
         background-size: auto 100lvh;
         background-position: 50% center !important;
     }
 
-    /* 2. Альтернативный фон (fon_black.avif — когда тумблер «Фон» выключен) */
+    /* 2. Альтернативный фон с котом (fon_black.avif + 2 градиента) */
     body.gradient-bg {
-        background-repeat: no-repeat;
-        background-attachment: fixed !important;
-        background-size: auto 100vh;
-        background-size: auto 100lvh;
-        background-position: 50% center !important;
+        background-repeat: no-repeat, no-repeat, no-repeat;
+        background-attachment: fixed, fixed, fixed !important;
+
+        background-size: auto 100vh, cover, cover;
+        background-size: auto 100lvh, cover, cover;
+        background-position: 50% center, center center, center center !important;
     }
 
     /* Запрещаем случайное выделение текста на кнопках, логотипах и карточках при долгом касании */
