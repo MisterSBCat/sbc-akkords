@@ -58,14 +58,11 @@
         -webkit-user-select: none;
     }
 
-    /* Убираем залипание рамки и подсветки у кнопки поиска на мобильных */
-    #btn-toggle-search:not(.active),
+    /* Убираем только залипание фокуса на мобильных, сохраняя родную рамку .btn-tab */
     #btn-toggle-search:not(.active):focus,
     #btn-toggle-search:not(.active):hover {
-        outline: none !important;
-        box-shadow: none !important;
-        border-color: rgba(255, 255, 255, 0.15) !important;
-        background: rgba(255, 255, 255, 0.06) !important;
+        outline: none;
+        box-shadow: none;
     }
 
     /* 2. ГЛАВНЫЙ КОНТЕЙНЕР С УЧЁТОМ ВЫРЕЗОВ ЭКРАНА И НИЖНЕЙ ПОЛОСЫ ЖЕСТОВ ANDROID */
