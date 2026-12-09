@@ -14,6 +14,13 @@ html, body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color: #FFFFFF;
     min-height: 100vh;
+    scrollbar-width: none; /* Для Firefox */
+    -ms-overflow-style: none; /* Для старых Edge и IE */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none; /* Для Chrome, Safari, Яндекс.Браузера, Opera */
 }
 
 body {
@@ -722,7 +729,7 @@ body.gradient-bg {
 
 .footer-logo .sbc-logo {
     width: 52px; /* Уменьшенная ширина логотипа в футере */
-    height: 26px; /* Уменьшенная высота логотипа в футере */
+    height: 26px; /* Уменьная высота логотипа в футере */
     cursor: default;
     filter: none;
     pointer-events: all;
