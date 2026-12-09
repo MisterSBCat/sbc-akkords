@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.mistersbcat.twa",
+        "sha256_cert_fingerprints": ["34:74:28:34:6D:68:EA:AA:D9:76:CE:D5:36:56:A1:B9:9A:9E:80:6B:DA:C3:0B:9A:0F:76:28:96:C7:ED:25:D0"]
+      }
+    }]
