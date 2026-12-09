@@ -58,11 +58,14 @@
         -webkit-user-select: none;
     }
 
-    /* Убираем только залипание фокуса на мобильных, сохраняя родную рамку .btn-tab */
-    #btn-toggle-search:not(.active):focus,
-    #btn-toggle-search:not(.active):hover {
-        outline: none;
-        box-shadow: none;
+    /* На телефонах убираем залипание :hover и :focus, возвращая стандартный вид неактивной вкладки */
+    @media (hover: none) {
+        .btn-tab:not(.active):hover,
+        .btn-tab:not(.active):focus {
+            outline: none !important;
+            box-shadow: none !important;
+            border-color: rgba(255, 255, 255, 0.25) !important; /* сюда подставим твой родной цвет рамки из main.css */
+        }
     }
 
     /* 2. ГЛАВНЫЙ КОНТЕЙНЕР С УЧЁТОМ ВЫРЕЗОВ ЭКРАНА И НИЖНЕЙ ПОЛОСЫ ЖЕСТОВ ANDROID */
