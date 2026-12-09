@@ -83,7 +83,7 @@
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
         padding-top: calc(10px + env(safe-area-inset-top));
-        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
         padding-left: calc(12px + env(safe-area-inset-left));
         padding-right: calc(12px + env(safe-area-inset-right));
     }
@@ -425,7 +425,7 @@
         touch-action: pan-y;
         flex-direction: column;
         gap: 12px;
-        padding-bottom: 30px;
+        padding-bottom: 60px;
     }
 
     .song-column {
