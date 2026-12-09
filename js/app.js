@@ -1,8 +1,41 @@
+function isMobileAppShell() {
+    return window.matchMedia('(max-width: 768px)').matches;
+}
+
+function getMainScrollTop() {
+    if (isMobileAppShell()) {
+        var mc = document.getElementById('main-container');
+        return mc ? mc.scrollTop : 0;
+    }
+    return window.pageYOffset || document.documentElement.scrollTop;
+}
+
+function setMainScrollTop(y, smooth) {
+    if (isMobileAppShell()) {
+        var mc = document.getElementById('main-container');
+        if (mc) {
+            if (smooth) {
+                mc.scrollTo({ top: y, behavior: 'smooth' });
+            } else {
+                mc.scrollTop = y;
+            }
+        }
+        return;
+    }
+    if (smooth) {
+        window.scrollTo({ top: y, behavior: 'smooth' });
+    } else {
+        window.scrollTo(0, y);
+    }
+}
+
 const bgCheckbox = document.getElementById('toggle-bg-btn');
 if (bgCheckbox) {
     bgCheckbox.addEventListener('change', () => {
         document.body.classList.toggle('gradient-bg', !bgCheckbox.checked);
-        document.body.style.backgroundPosition = 'center ' + (currentBgProgress * 100) + '%';
+        if (!isMobileAppShell()) {
+            document.body.style.backgroundPosition = 'center ' + (currentBgProgress * 100) + '%';
+        }
     });
 }
 
@@ -363,6 +396,7 @@ function switchDatabase(mode) {
         savedArtistsScrollY = 0;
         showInternetArtists();
     }
+    setMainScrollTop(0, false);
 }
 
 
@@ -504,7 +538,7 @@ function renderHomeCards() {
 
 function openHomeArtist(artist) {
     previousMode = 'home';
-    savedArtistsScrollY = window.pageYOffset || document.documentElement.scrollTop;
+    savedArtistsScrollY = getMainScrollTop();
     document.getElementById('song-list').classList.remove('home-grid');
     openArtistFolder(artist, 'home-songs');
 }
@@ -513,7 +547,7 @@ function goBack() {
     currentPage = 1;
     if (previousMode === 'home') {
         loadHomeRockArtists();
-        window.scrollTo(0, savedArtistsScrollY);
+        setMainScrollTop(savedArtistsScrollY, false);
     } else {
         showInternetArtists();
     }
@@ -541,7 +575,7 @@ function showInternetArtists() {
     if (window.internetArtists && window.internetArtists.length > 0) {
         renderArtistsList();
         renderAlphabetButtons();
-        window.scrollTo(0, savedArtistsScrollY);
+        setMainScrollTop(savedArtistsScrollY, false);
         updateBackgroundScroll();
         return;
     }
@@ -563,7 +597,7 @@ function showInternetArtists() {
         if (currentDbMode === 'internet-artists') {
             renderArtistsList();
             renderAlphabetButtons();
-            window.scrollTo(0, savedArtistsScrollY);
+            setMainScrollTop(savedArtistsScrollY, false);
             updateBackgroundScroll();
         }
     };
@@ -654,7 +688,7 @@ function renderArtistsList() {
                            (artistCount ? '<span class="artist-count">' + artistCount + '</span>' : '');
             li.onclick = function() {
                 previousMode = 'internet';
-                savedArtistsScrollY = window.pageYOffset || document.documentElement.scrollTop;
+                savedArtistsScrollY = getMainScrollTop();
                 openArtistFolder({ name: artistName, folder: artistFolder }, 'internet-songs');
             };
             listElement.appendChild(li);
@@ -711,7 +745,7 @@ function renderPagination(totalPages) {
 function changePage(newPage) {
     currentPage = newPage;
     applyCurrentListRender();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setMainScrollTop(0, true);
 }
 
 
@@ -820,7 +854,7 @@ function openArtistFolder(artist, modeOverride) {
         document.getElementById('btn-back-artists').style.display = 'inline-block';
         renderList(artistName);
         renderAlphabetButtons();
-        window.scrollTo(0, 0);
+        setMainScrollTop(0, false);
         updateBackgroundScroll();
         return;
     }
@@ -839,7 +873,7 @@ function openArtistFolder(artist, modeOverride) {
         document.getElementById('btn-back-artists').style.display = 'inline-block';
         renderList(artistName);
         renderAlphabetButtons();
-        window.scrollTo(0, 0);
+        setMainScrollTop(0, false);
         updateBackgroundScroll();
     };
 
@@ -1129,7 +1163,7 @@ function loadSong(song, forcePublic) {
 var savedScrollY = 0;
 
 function openModal() {
-    savedScrollY = window.pageYOffset || document.documentElement.scrollTop;
+    savedScrollY = getMainScrollTop();
     document.getElementById('main-container').style.display = 'none';
     document.getElementById('song-modal').style.display = 'flex';
 }
@@ -1137,7 +1171,7 @@ function openModal() {
 function closeModal() {
     document.getElementById('song-modal').style.display = 'none';
     document.getElementById('main-container').style.display = 'flex';
-    window.scrollTo(0, savedScrollY);
+    setMainScrollTop(savedScrollY, false);
     updateBackgroundScroll();
 }
 
@@ -1172,6 +1206,7 @@ var bgAnimFrame = null;
 var MIN_VIRTUAL_DISTANCE = 2000;
 
 function animateBackground() {
+    if (isMobileAppShell()) return;
     var diff = targetBgProgress - currentBgProgress;
     if (Math.abs(diff) < 0.0005) {
         currentBgProgress = targetBgProgress;
@@ -1193,6 +1228,7 @@ function triggerListFadeIn() {
 }
 
 function updateBackgroundScroll() {
+    if (isMobileAppShell()) return;
     var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
     var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     if (maxScroll >= MIN_VIRTUAL_DISTANCE) {
@@ -1203,6 +1239,7 @@ function updateBackgroundScroll() {
 }
 
 window.addEventListener('wheel', function(event) {
+    if (isMobileAppShell()) return;
     if (document.getElementById('song-modal').style.display === 'flex') return;
     var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     if (maxScroll < MIN_VIRTUAL_DISTANCE) {
