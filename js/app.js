@@ -11,7 +11,7 @@ var currentRawText = "";
 var currentTranspose = 0;
 var currentColumns = 3;
 
-var CLOUD_BASE_URL = 'https://yandexcloud.net';
+var CLOUD_BASE_URL = 'https://storage.yandexcloud.net';
 var INTERNET_INDEX_URL = CLOUD_BASE_URL + 'internet_index.js';
 var ALL_SONGS_INDEX_URL = CLOUD_BASE_URL + 'all_songs_index.js';
 
@@ -1056,7 +1056,7 @@ function loadSong(song, forcePublic) {
 
     var masterPass = (!forcePublic && typeof getSecretMasterKey === 'function') ? getSecretMasterKey() : "";
     var targetPackUrl = masterPass
-        ? packPath.replace(/^https:\/\/storage\.yandexcloud\.net\/sbc-base-songs\//, 'https://yandexcloud.net')
+        ? packPath.replace(/^https:\/\/storage\.yandexcloud\.net\/sbc-base-songs\//, 'https://storage.yandexcloud.net')
         : packPath;
 
     if (_artistPacksCache[targetPackUrl]) {
