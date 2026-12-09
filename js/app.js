@@ -156,6 +156,7 @@ function toggleSearch() {
         panel.style.display = 'none';
         btn.classList.remove('active');
         clearSearch();
+        btn.blur();
     } else {
         panel.style.display = 'flex';
         btn.classList.add('active');
