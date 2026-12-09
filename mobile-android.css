@@ -1,0 +1,516 @@
+/* ==========================================================================
+   МОБИЛЬНЫЕ СТИЛИ И АДАПТАЦИЯ ПОД ANDROID-ПРИЛОЖЕНИЕ (WebView / Capacitor / TWA)
+   Подключать строго ПОСЛЕ main.css:
+   <link rel="stylesheet" href="css/main.css">
+   <link rel="stylesheet" href="css/mobile-android.css">
+   ========================================================================== */
+
+/* 1. НАТИВНОЕ ПОВЕДЕНИЕ ПРИЛОЖЕНИЯ НА ANDROID (применяется ко всем телефонам) */
+@media (max-width: 768px) {
+
+    /* Фиксируем экран в режиме App Shell, чтобы адресная строка не вызывала скачков */
+    html, body {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        touch-action: manipulation;
+    }
+
+    /* Отключаем стандартный фон у body */
+    body,
+    body.gradient-bg {
+        background-image: none !important;
+        background-attachment: scroll !important;
+    }
+
+    /* 1. Неподвижный слой для основной фоновой картинки (fon.avif) */
+    body::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-color: #0b0f17;
+        background-image: url('../fon.avif');
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: center center;
+    }
+
+    /* 2. Альтернативный фон с котом (fon_black.avif + 2 градиента) */
+    body.gradient-bg::before {
+        background-color: #000000;
+        background-image: 
+            url('../fon_black.avif'),
+            linear-gradient(135deg, #000000 0%, transparent 50%, #000000 100%), 
+            linear-gradient(45deg, #000000 0%, #E0FFFF 30%, #E0FFFF 50%, #E0FFFF 70%, #000000 100%);
+        background-repeat: no-repeat, no-repeat, no-repeat;
+        background-size: cover, cover, cover;
+        background-position: center center, center center, center center;
+    }
+
+    /* Запрещаем случайное выделение текста на кнопках, логотипах и карточках при долгом касании */
+    .btn-tab,
+    .btn,
+    .btn-add-url,
+    .alpha-btn,
+    .page-btn,
+    .source-logo,
+    .footer-logo,
+    .footer-link,
+    #song-list li,
+    #global-songs-list li {
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    /* 2. ГЛАВНЫЙ КОНТЕЙНЕР С ВНУТРЕННЕЙ ПРОКРУТКОЙ И УЧЁТОМ ВЫРЕЗОВ ЭКРАНА */
+    #main-container {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        min-height: 0;
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+        padding-top: calc(10px + env(safe-area-inset-top));
+        padding-bottom: calc(34px + env(safe-area-inset-bottom));
+        padding-left: calc(12px + env(safe-area-inset-left));
+        padding-right: calc(12px + env(safe-area-inset-right));
+    }
+
+    .content-body {
+        flex: 1 0 auto;
+    }
+
+    /* 3. ШАПКА И ЛОГОТИП */
+    .source-logo {
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .source-logo .sbc-logo {
+        width: 84px;
+        height: 42px;
+    }
+
+    .source-logo .sbc-title,
+    .site-title {
+        font-size: 18px;
+    }
+
+    .header-bar {
+        margin-bottom: 10px;
+        gap: 8px;
+    }
+
+    .header-bar h1 {
+        font-size: 18px;
+    }
+
+    /* 4. ПАНЕЛЬ ВКЛАДОК (ВСЕ ИКОНКИ В ОДИН РЯД БЕЗ ПОДПИСЕЙ) */
+    .source-switcher {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px;
+        gap: 4px;
+        margin-bottom: 12px;
+    }
+
+    #tab-home {
+        width: 100%;
+        justify-content: center;
+        padding: 2px 6px 6px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Переключаем иконки ПК -> Мобильные */
+    .btn-tab .desktop-only-icon {
+        display: none;
+    }
+
+    .btn-tab .mobile-only-icon {
+        display: block;
+    }
+
+    /* Скрываем текстовые подписи у кнопок */
+    .btn-tab > span:not(.search-icon),
+    .btn-tab .search-label {
+        display: none;
+    }
+
+    /* Полностью скрываем кнопку «➕ URL» на телефоне */
+    #btn-add-url {
+        display: none !important;
+    }
+
+    /* Выстраиваем 4 кнопки-иконки в один ряд */
+    .btn-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        align-items: center;
+        padding: 6px 4px;
+        min-height: 38px;
+        gap: 0;
+    }
+
+    .btn-tab .tab-logo {
+        width: 44px;
+        height: 22px;
+    }
+
+    .btn-tab .search-icon {
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    /* Компактный переключатель «Фон» в конце того же ряда */
+    .bg-switch-wrapper {
+        flex: 0 0 auto;
+        margin-left: 2px;
+        padding: 2px 4px;
+        gap: 4px;
+    }
+
+    .bg-switch-label {
+        font-size: 11px;
+    }
+
+    .ios-switch {
+        width: 36px;
+        height: 20px;
+    }
+
+    .ios-slider::before {
+        height: 14px;
+        width: 14px;
+    }
+
+    .ios-switch input:checked + .ios-slider::before {
+        transform: translateX(16px);
+    }
+
+    /* 5. ПАНЕЛЬ АЛФАВИТА (СКРЫТА НА ТЕЛЕФОНЕ) И ПОИСКА */
+    #alphabet-panel {
+        display: none !important;
+    }
+
+    #search-panel {
+        padding: 8px 10px;
+        margin-bottom: 12px;
+        border-radius: 10px;
+    }
+
+    #search-input {
+        font-size: 16px;
+        padding: 8px 10px;
+        min-height: 20px;
+    }
+
+    .alpha-group {
+        gap: 4px;
+    }
+
+    .alpha-btn {
+        min-width: 32px;
+        min-height: 34px;
+        padding: 5px 6px;
+        font-size: 13px;
+    }
+
+    /* 6. СЕТКИ КАРТОЧЕК ИСПОЛНИТЕЛЕЙ, ПЕСЕН И ГЛАВНОЙ */
+    #song-list,
+    #global-songs-list {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    #song-list.artists-grid,
+    #song-list.home-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    #song-list li.artist-card,
+    #song-list li.song-card,
+    #global-songs-list li.song-card {
+        height: 60px;
+        padding: 8px 12px;
+        font-size: 15px;
+    }
+
+    .home-card-overlay {
+        padding: 20px 8px 8px;
+    }
+
+    .home-card-title {
+        font-size: 14px;
+    }
+
+    .btn-fav {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+    }
+
+    /* 7. ПАГИНАЦИЯ И НИЖНЯЯ ПАНЕЛЬ (FOOTER) */
+    .bottom-fixed-area {
+        margin-top: auto;
+        padding-top: 8px;
+        gap: 8px;
+    }
+
+    .pagination-panel {
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 3px;
+    }
+
+    .page-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 34px;
+        padding: 4px 2px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .page-btn:first-child {
+        font-size: 0;
+    }
+    .page-btn:first-child::before {
+        content: "←";
+        font-size: 14px;
+    }
+    .page-btn:last-child {
+        font-size: 0;
+    }
+    .page-btn:last-child::before {
+        content: "→";
+        font-size: 14px;
+    }
+
+    .page-dots {
+        font-size: 11px;
+        padding: 0 1px;
+        flex: 0 0 auto;
+    }
+
+    .source-switcher.footer-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        padding: 6px 10px;
+        margin-bottom: 0;
+    }
+
+    .footer-logo {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .footer-brand {
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .footer-logo .sbc-logo {
+        width: 38px;
+        height: 19px;
+    }
+
+    .footer-logo .sbc-title {
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    .footer-links {
+        margin-left: 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 12px 18px;
+        width: 100%;
+    }
+
+    .footer-link {
+        padding: 2px 0;
+        font-size: 11px;
+    }
+
+    /* 8. МОДАЛЬНОЕ ОКНО С ТЕКСТОМ И АККОРДАМИ ПЕСНИ (НА ВЕСЬ ЭКРАН) */
+    #song-modal {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 0;
+        border: none;
+        padding-top: calc(10px + env(safe-area-inset-top));
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .modal-header {
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+        gap: 8px;
+    }
+
+    #modal-title {
+        font-size: 17px;
+    }
+
+    .controls {
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .controls .btn {
+        min-height: 34px;
+        padding: 4px 8px;
+        font-size: 13px;
+    }
+
+    .controls .control-val {
+        min-width: 22px;
+        font-size: 13px;
+    }
+
+    .controls-divider {
+        margin: 0 2px;
+        height: 18px;
+    }
+
+    .controls .btn-close {
+        margin-left: auto;
+        padding: 4px 10px;
+        font-size: 0;
+    }
+
+    .controls .btn-close::before {
+        content: "✕ Esc";
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    #btn-columns {
+        display: none;
+    }
+
+    #song-text-wrapper {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 60px;
+    }
+
+    .song-column {
+        flex: none !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 14px;
+        line-height: 1.45;
+        border-right: none !important;
+        padding-right: 0;
+    }
+
+    /* 9. ИНФОРМАЦИОННЫЕ МОДАЛЬНЫЕ ОКНА (КОНТАКТЫ И ПРАВОВАЯ ИНФОРМАЦИЯ) */
+    .info-modal-overlay {
+        padding: 12px;
+    }
+
+    .info-modal-box {
+        padding: 18px 16px;
+        max-height: 88dvh;
+        overflow-y: auto;
+    }
+
+    .info-modal-header h3 {
+        font-size: 16px;
+    }
+
+    .info-modal-list {
+        font-size: 14px;
+        padding-left: 18px;
+    }
+}
+
+/* Настройки специально для установленного Android-приложения (режим без панели браузера) */
+@media all and (display-mode: standalone) {
+    a[href$=".apk"] {
+        display: none !important;
+    }
+
+    @media (max-width: 768px) {
+        #main-container {
+            padding-bottom: calc(12px + env(safe-area-inset-bottom));
+        }
+    }
+}
+
+/* На телефонах убираем залипание :hover и :focus, возвращая родной стиль .btn-tab из main.css */
+@media (max-width: 768px) and (hover: none) {
+    .btn-tab:not(.active):hover,
+    .btn-tab:not(.active):focus {
+        background-color: rgba(0, 0, 0, 0.25) !important;
+        border: 1px solid #FFFFFF !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+}
+
+/* 10. УЗКИЕ СМАРТФОНЫ ANDROID (ширина экрана до 380px) */
+@media (max-width: 380px) {
+    #song-list.artists-grid,
+    #song-list.home-grid {
+        gap: 8px;
+    }
+
+    .alpha-btn {
+        min-width: 28px;
+        min-height: 32px;
+        font-size: 12px;
+    }
+
+    .song-column {
+        font-size: 13px;
+    }
+}
