@@ -7,39 +7,46 @@
     box-sizing: border-box;
 }
 
-    /* 1. Базовый body без привязанного фона */
-    body {
-        background: none !important;
-        min-height: 100dvh;
-        overflow-y: auto;
-    }
+/* Базовые настройки страницы */
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #FFFFFF;
+    min-height: 100vh;
+}
 
-    /* 2. Фиксированный слой для основной картинки (fon.png) */
-    body::before {
-        content: "";
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;  /* Фоллбэк для старых браузеров */
-        height: 100lvh; /* Жёсткая максимальная высота экрана — не меняется при скрытии панели */
-        z-index: -1;
-        pointer-events: none;
+body {
+    display: flex;
+    justify-content: center;
+    background-color: #0b0f17;
+}
 
-        background-image: url('../img/fon.png'); /* Укажите ваш путь из main-v4.css */
-        background-repeat: no-repeat;
-        background-size: auto 100%; /* Или cover, если нужно заполнять весь экран */
-        background-position: 50% center;
-    }
+/* Основной фон (fon.avif в корне рядом с index.html) */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh; /* Жёсткая максимальная высота — не прыгает при скрытии панели браузера */
+    z-index: -1;
+    pointer-events: none;
 
-    /* 3. Альтернативный фон с котом (fon.svg — когда тумблер «Фон» выключен) */
-    body.gradient-bg::before {
-        background-image: url('../img/fon.svg'), linear-gradient(...); /* Перенесите сюда ваш фон из main-v4.css */
-        background-repeat: no-repeat, no-repeat, no-repeat;
-        background-size: auto 100%, cover, cover;
-        background-position: 50% center, center center, center center;
-    }
+    background-image: url('../fon.avif');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+}
 
+/* Альтернативный фон (fon_black.avif — когда тумблер «Фон» выключен) */
+body.gradient-bg::before {
+    background-image: url('../fon_black.avif');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+}
 
 /* Главный полупрозрачный контейнер контента */
 #main-container {

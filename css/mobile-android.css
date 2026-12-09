@@ -1,7 +1,7 @@
 ﻿/* ==========================================================================
    МОБИЛЬНЫЕ СТИЛИ И АДАПТАЦИЯ ПОД ANDROID-ПРИЛОЖЕНИЕ (WebView / Capacitor / TWA)
-   Подключать строго ПОСЛЕ main-v4.css:
-   <link rel="stylesheet" href="css/main-v4.css">
+   Подключать строго ПОСЛЕ main.css:
+   <link rel="stylesheet" href="css/main.css">
    <link rel="stylesheet" href="css/mobile-android.css">
    ========================================================================== */
 
@@ -16,31 +16,21 @@
         touch-action: manipulation; /* Убирает задержку 300 мс при нажатии и блокирует случайный зум двойным тапом */
     }
 
-    /* 1. Основная фоновая картинка (fon.png) */
+    /* 1. Основная фоновая картинка на телефоне */
     body {
-        /* Фиксируем фон на экране, чтобы он не уезжал при прокрутке списка */
-        background-attachment: fixed !important;
-        background-repeat: no-repeat;
         min-height: 100dvh;
         overflow-y: auto;
-
-        /* МАСШТАБ: auto по ширине, ровно 100dvh (100% высоты экрана) по высоте */
-        background-size: auto 100dvh;
-
-        /* СДВИГ: 1-е число (50%) двигает левее/правее (0% = левый край, 100% = правый край), 2-е (center) держит по высоте */
-        background-position: 50% center !important;
     }
 
-    /* 2. Альтернативный фон с котом (fon.svg — когда тумблер «Фон» выключен) */
-    body.gradient-bg {
-        background-repeat: no-repeat, no-repeat, no-repeat;
-        background-attachment: fixed, fixed, fixed !important;
+    body::before {
+        background-size: auto 100lvh;
+        background-position: 50% center;
+    }
 
-        /* Кот тоже подстраивается по высоте экрана (например, 85dvh), градиенты — cover */
-        background-size: auto 100dvh, cover, cover;
-
-        /* 1-е число (50%) двигает кота левее/правее */
-        background-position: 50% center, center center, center center !important;
+    /* 2. Альтернативный фон на телефоне (когда тумблер «Фон» выключен) */
+    body.gradient-bg::before {
+        background-size: auto 100lvh;
+        background-position: 50% center;
     }
 
     /* Запрещаем случайное выделение текста на кнопках, логотипах и карточках при долгом касании */
