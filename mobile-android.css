@@ -13,7 +13,6 @@
         position: fixed;
         inset: 0;
         width: 100%;
-        height: 100%;
         height: 100dvh;
         overflow: hidden;
         overscroll-behavior: none;
@@ -77,7 +76,6 @@
         flex-direction: column;
         width: 100%;
         height: 100%;
-        height: 100dvh;
         min-height: 0;
         margin: 0;
         border-radius: 0;
@@ -87,7 +85,7 @@
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
         padding-top: calc(10px + env(safe-area-inset-top));
-        padding-bottom: calc(34px + env(safe-area-inset-bottom));
+        padding-bottom: calc(28px + env(safe-area-inset-bottom));
         padding-left: calc(12px + env(safe-area-inset-left));
         padding-right: calc(12px + env(safe-area-inset-right));
     }
@@ -272,8 +270,11 @@
 
     /* 7. ПАГИНАЦИЯ И НИЖНЯЯ ПАНЕЛЬ (FOOTER) */
     .bottom-fixed-area {
+        position: relative !important;
+        bottom: auto !important;
         margin-top: auto;
         padding-top: 8px;
+        padding-bottom: calc(36px + env(safe-area-inset-bottom)) !important;
         gap: 8px;
     }
 
@@ -350,7 +351,7 @@
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 12px 18px;
+        gap: 14px;
         width: 100%;
     }
 
@@ -365,7 +366,6 @@
         inset: 0;
         width: 100%;
         height: 100%;
-        height: 100dvh;
         flex-direction: column;
         overflow: hidden;
         border-radius: 0;
@@ -473,19 +473,6 @@
     }
 }
 
-/* Настройки специально для установленного Android-приложения (режим без панели браузера) */
-@media all and (display-mode: standalone) {
-    a[href$=".apk"] {
-        display: none !important;
-    }
-
-    @media (max-width: 768px) {
-        #main-container {
-            padding-bottom: calc(12px + env(safe-area-inset-bottom));
-        }
-    }
-}
-
 /* На телефонах убираем залипание :hover и :focus, возвращая родной стиль .btn-tab из main.css */
 @media (max-width: 768px) and (hover: none) {
     .btn-tab:not(.active):hover,
@@ -512,5 +499,20 @@
 
     .song-column {
         font-size: 13px;
+    }
+}
+
+/* 11. РЕЖИМ УСТАНОВЛЕННОГО ANDROID-ПРИЛОЖЕНИЯ (PWA / TWA) */
+@media all and (display-mode: standalone) {
+    a[href$=".apk"] {
+        display: none !important;
+    }
+
+    #main-container {
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-fixed-area {
+        padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
     }
 }
