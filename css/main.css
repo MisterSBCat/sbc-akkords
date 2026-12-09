@@ -27,9 +27,17 @@ body {
     background-position: center 0%;
 }
 
-/* Альтернативный фон (fon_black.avif — когда тумблер «Фон» выключен) */
+/* Альтернативный градиентный фон + рок-кот */
 body.gradient-bg {
-    background-image: url('../fon_black.avif');
+    background-color: #000000;
+    background-image: 
+        url('../fon_black.avif'),
+        linear-gradient(135deg, #000000 0%, transparent 50%, #000000 100%), 
+        linear-gradient(45deg, #000000 0%, #E0FFFF 30%, #E0FFFF 50%, #E0FFFF 70%, #000000 100%);
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
 }
 
 /* Главный полупрозрачный контейнер контента */
