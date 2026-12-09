@@ -20,32 +20,16 @@ body {
     display: flex;
     justify-content: center;
     background-color: #0b0f17;
-}
-
-/* Основной фон (fon.avif в корне рядом с index.html) */
-body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    height: 100lvh; /* Жёсткая максимальная высота — не прыгает при скрытии панели браузера */
-    z-index: -1;
-    pointer-events: none;
-
     background-image: url('../fon.avif');
     background-repeat: no-repeat;
+    background-attachment: fixed;
     background-size: cover;
-    background-position: center center;
+    background-position: center 0%;
 }
 
 /* Альтернативный фон (fon_black.avif — когда тумблер «Фон» выключен) */
-body.gradient-bg::before {
+body.gradient-bg {
     background-image: url('../fon_black.avif');
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center center;
 }
 
 /* Главный полупрозрачный контейнер контента */

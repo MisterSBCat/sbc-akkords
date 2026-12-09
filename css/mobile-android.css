@@ -16,21 +16,26 @@
         touch-action: manipulation; /* Убирает задержку 300 мс при нажатии и блокирует случайный зум двойным тапом */
     }
 
-    /* 1. Основная фоновая картинка на телефоне */
+    /* 1. Основная фоновая картинка (fon.avif) */
     body {
+        background-attachment: fixed !important;
+        background-repeat: no-repeat;
         min-height: 100dvh;
         overflow-y: auto;
+
+        /* 100lvh фиксирует размер по максимальному экрану — фон больше не прыгает при скрытии строки браузера */
+        background-size: auto 100vh;
+        background-size: auto 100lvh;
+        background-position: 50% center !important;
     }
 
-    body::before {
+    /* 2. Альтернативный фон (fon_black.avif — когда тумблер «Фон» выключен) */
+    body.gradient-bg {
+        background-repeat: no-repeat;
+        background-attachment: fixed !important;
+        background-size: auto 100vh;
         background-size: auto 100lvh;
-        background-position: 50% center;
-    }
-
-    /* 2. Альтернативный фон на телефоне (когда тумблер «Фон» выключен) */
-    body.gradient-bg::before {
-        background-size: auto 100lvh;
-        background-position: 50% center;
+        background-position: 50% center !important;
     }
 
     /* Запрещаем случайное выделение текста на кнопках, логотипах и карточках при долгом касании */
