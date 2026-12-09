@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    МОБИЛЬНЫЕ СТИЛИ И АДАПТАЦИЯ ПОД ANDROID-ПРИЛОЖЕНИЕ (WebView / Capacitor / TWA)
    Подключать строго ПОСЛЕ main.css:
    <link rel="stylesheet" href="css/main.css">
@@ -16,53 +16,64 @@
         touch-action: manipulation; /* Убирает задержку 300 мс при нажатии и блокирует случайный зум двойным тапом */
     }
 
-    /* 1. Основная фоновая картинка (fon.avif) */
+    /* Отключаем стандартный фон у body, чтобы избежать скачков при скрытии панели браузера */
+    body,
+    body.gradient-bg {
+        background-image: none !important;
+        background-attachment: scroll !important;
+    }
+
     body {
-        background-attachment: fixed !important;
-        background-repeat: no-repeat;
         min-height: 100dvh;
         overflow-y: auto;
+    }
 
+    /* 1. Фиксированный слой для основной фоновой картинки (fon.avif) без рывков при скролле */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100lvh;
+        z-index: -1;
+        pointer-events: none;
+        background-color: #0b0f17;
+        background-image: url('../fon.avif');
+        background-repeat: no-repeat;
         background-size: auto 100vh;
         background-size: auto 100lvh;
-        background-position: 50% center !important;
+        background-position: 50% center;
     }
 
     /* 2. Альтернативный фон с котом (fon_black.avif + 2 градиента) */
-    body.gradient-bg {
+    body.gradient-bg::before {
+        background-color: #000000;
+        background-image: 
+            url('../fon_black.avif'),
+            linear-gradient(135deg, #000000 0%, transparent 50%, #000000 100%), 
+            linear-gradient(45deg, #000000 0%, #E0FFFF 30%, #E0FFFF 50%, #E0FFFF 70%, #000000 100%);
         background-repeat: no-repeat, no-repeat, no-repeat;
-        background-attachment: fixed, fixed, fixed !important;
-
         background-size: auto 100vh, cover, cover;
         background-size: auto 100lvh, cover, cover;
-        background-position: 50% center, center center, center center !important;
+        background-position: 50% center, center center, center center;
     }
 
     /* Запрещаем случайное выделение текста на кнопках, логотипах и карточках при долгом касании */
-        .btn-tab,
-        .btn,
-        .btn-add-url,
-        .alpha-btn,
-        .page-btn,
-        .source-logo,
-        .footer-logo,
-        .footer-link,
-        #song-list li,
-        #global-songs-list li {
+    .btn-tab,
+    .btn,
+    .btn-add-url,
+    .alpha-btn,
+    .page-btn,
+    .source-logo,
+    .footer-logo,
+    .footer-link,
+    #song-list li,
+    #global-songs-list li {
         user-select: none;
         -webkit-user-select: none;
     }
-
-/* На телефонах убираем залипание :hover и :focus, возвращая родной стиль .btn-tab из main.css */
-@media (hover: none) {
-    .btn-tab:not(.active):hover,
-    .btn-tab:not(.active):focus {
-        background-color: rgba(0, 0, 0, 0.25) !important;
-        border: 1px solid #FFFFFF !important;
-        box-shadow: none !important;
-        outline: none !important;
-    }
-}
 
     /* 2. ГЛАВНЫЙ КОНТЕЙНЕР С УЧЁТОМ ВЫРЕЗОВ ЭКРАНА И НИЖНЕЙ ПОЛОСЫ ЖЕСТОВ ANDROID */
     #main-container {
@@ -199,7 +210,6 @@
         border-radius: 10px; /* Скругление углов */
     }
 
-
     #search-input {
         font-size: 16px; /* Не менее 16px, чтобы клавиатура Android не приближала страницу */
         padding: 8px 10px; /* Удобное поле ввода под палец */
@@ -258,44 +268,43 @@
         gap: 8px; /* Расстояние между пагинацией и футером */
     }
 
-.pagination-panel {
-    width: 100%;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 3px;
-}
+    .pagination-panel {
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 3px;
+    }
 
-.page-btn {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 34px;
-    padding: 4px 2px;
-    font-size: 12px;
-    white-space: nowrap;
-}
+    .page-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 34px;
+        padding: 4px 2px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
 
-/* Укорачиваем кнопки "← Назад" и "Вперёд →" на телефоне до стрелок */
-.page-btn:first-child {
-    font-size: 0;
-}
-.page-btn:first-child::before {
-    content: "←";
-    font-size: 14px;
-}
-.page-btn:last-child {
-    font-size: 0;
-}
-.page-btn:last-child::before {
-    content: "→";
-    font-size: 14px;
-}
+    /* Укорачиваем кнопки "← Назад" и "Вперёд →" на телефоне до стрелок */
+    .page-btn:first-child {
+        font-size: 0;
+    }
+    .page-btn:first-child::before {
+        content: "←";
+        font-size: 14px;
+    }
+    .page-btn:last-child {
+        font-size: 0;
+    }
+    .page-btn:last-child::before {
+        content: "→";
+        font-size: 14px;
+    }
 
-.page-dots {
-    font-size: 11px;
-    padding: 0 1px;
-    flex: 0 0 auto;
-}
-
+    .page-dots {
+        font-size: 11px;
+        padding: 0 1px;
+        flex: 0 0 auto;
+    }
 
     /* Компактная нижняя панель (футер) в 2 аккуратные строки */
     .source-switcher.footer-bar {
@@ -455,6 +464,17 @@
     .info-modal-list {
         font-size: 14px;
         padding-left: 18px;
+    }
+}
+
+/* На телефонах убираем залипание :hover и :focus, возвращая родной стиль .btn-tab из main.css */
+@media (max-width: 768px) and (hover: none) {
+    .btn-tab:not(.active):hover,
+    .btn-tab:not(.active):focus {
+        background-color: rgba(0, 0, 0, 0.25) !important;
+        border: 1px solid #FFFFFF !important;
+        box-shadow: none !important;
+        outline: none !important;
     }
 }
 
