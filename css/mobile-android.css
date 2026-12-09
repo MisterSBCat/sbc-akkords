@@ -8,43 +8,38 @@
 /* 1. НАТИВНОЕ ПОВЕДЕНИЕ ПРИЛОЖЕНИЯ НА ANDROID (применяется ко всем телефонам) */
 @media (max-width: 768px) {
 
-    /* Базовые настройки страницы под экран смартфона */
+    /* Фиксируем экран в режиме App Shell, чтобы адресная строка не вызывала скачков */
     html, body {
-        overscroll-behavior-y: none; /* Отключает системный «резиновый» отскок при прокрутке вверх/вниз */
-        -webkit-tap-highlight-color: transparent; /* Убирает синюю подсветку-вспышку при нажатии пальцем */
-        -webkit-text-size-adjust: 100%; /* Запрещает Android произвольно увеличивать шрифт */
-        touch-action: manipulation; /* Убирает задержку 300 мс при нажатии и блокирует случайный зум двойным тапом */
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        touch-action: manipulation;
     }
 
-    /* Отключаем стандартный фон у body, чтобы избежать скачков при скрытии панели браузера */
+    /* Отключаем стандартный фон у body */
     body,
     body.gradient-bg {
         background-image: none !important;
         background-attachment: scroll !important;
     }
 
-    body {
-        min-height: 100dvh;
-        overflow-y: auto;
-    }
-
-    /* 1. Фиксированный слой для основной фоновой картинки (fon.avif) без рывков при скролле */
+    /* 1. Неподвижный слой для основной фоновой картинки (fon.avif) */
     body::before {
         content: "";
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        height: 100lvh;
+        position: absolute;
+        inset: 0;
         z-index: -1;
         pointer-events: none;
         background-color: #0b0f17;
         background-image: url('../fon.avif');
         background-repeat: no-repeat;
-        background-size: auto 100vh;
-        background-size: auto 100lvh;
-        background-position: 50% center;
+        background-size: cover;
+        background-position: center center;
     }
 
     /* 2. Альтернативный фон с котом (fon_black.avif + 2 градиента) */
@@ -55,9 +50,8 @@
             linear-gradient(135deg, #000000 0%, transparent 50%, #000000 100%), 
             linear-gradient(45deg, #000000 0%, #E0FFFF 30%, #E0FFFF 50%, #E0FFFF 70%, #000000 100%);
         background-repeat: no-repeat, no-repeat, no-repeat;
-        background-size: auto 100vh, cover, cover;
-        background-size: auto 100lvh, cover, cover;
-        background-position: 50% center, center center, center center;
+        background-size: cover, cover, cover;
+        background-position: center center, center center, center center;
     }
 
     /* Запрещаем случайное выделение текста на кнопках, логотипах и карточках при долгом касании */
@@ -75,42 +69,48 @@
         -webkit-user-select: none;
     }
 
-    /* 2. ГЛАВНЫЙ КОНТЕЙНЕР С УЧЁТОМ ВЫРЕЗОВ ЭКРАНА И НИЖНЕЙ ПОЛОСЫ ЖЕСТОВ ANDROID */
+    /* 2. ГЛАВНЫЙ КОНТЕЙНЕР С ВНУТРЕННЕЙ ПРОКРУТКОЙ И УЧЁТОМ ВЫРЕЗОВ ЭКРАНА */
     #main-container {
-        margin: 0; /* Убираем внешние рамки, чтобы приложение занимало весь экран */
-        border-radius: 0; /* Прямые углы по краям дисплея */
-        border: none; /* Убираем внешнюю границу контейнера */
-        min-height: 100dvh; /* Растягиваем на всю высоту экрана */
-        /* Внутренние отступы с учётом выреза под камеру сверху и панели жестов снизу */
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
         padding-top: calc(10px + env(safe-area-inset-top));
-        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
         padding-left: calc(12px + env(safe-area-inset-left));
         padding-right: calc(12px + env(safe-area-inset-right));
     }
 
     /* 3. ШАПКА И ЛОГОТИП */
     .source-logo {
-        gap: 8px; /* Компактный отступ между иконкой и названием */
-        margin-bottom: 10px; /* Меньше отступ снизу */
+        gap: 8px;
+        margin-bottom: 10px;
     }
 
     .source-logo .sbc-logo {
-        width: 84px; /* Уменьшаем логотип под ширину экрана телефона */
-        height: 42px; /* Пропорциональная высота */
+        width: 84px;
+        height: 42px;
     }
 
     .source-logo .sbc-title,
     .site-title {
-        font-size: 18px; /* Оптимальный размер заголовка для смартфона */
+        font-size: 18px;
     }
 
     .header-bar {
-        margin-bottom: 10px; /* Компактный отступ */
-        gap: 8px; /* Меньше зазор между элементами */
+        margin-bottom: 10px;
+        gap: 8px;
     }
 
     .header-bar h1 {
-        font-size: 18px; /* Уменьшаем заголовок раздела */
+        font-size: 18px;
     }
 
     /* 4. ПАНЕЛЬ ВКЛАДОК (ВСЕ ИКОНКИ В ОДИН РЯД БЕЗ ПОДПИСЕЙ) */
@@ -201,71 +201,71 @@
 
     /* 5. ПАНЕЛЬ АЛФАВИТА (СКРЫТА НА ТЕЛЕФОНЕ) И ПОИСКА */
     #alphabet-panel {
-        display: none !important; /* Убираем алфавитную «клавиатуру» в мобильной версии */
+        display: none !important;
     }
 
     #search-panel {
-        padding: 8px 10px; /* Уменьшаем внутренние поля */
-        margin-bottom: 12px; /* Отступ снизу */
-        border-radius: 10px; /* Скругление углов */
+        padding: 8px 10px;
+        margin-bottom: 12px;
+        border-radius: 10px;
     }
 
     #search-input {
-        font-size: 16px; /* Не менее 16px, чтобы клавиатура Android не приближала страницу */
-        padding: 8px 10px; /* Удобное поле ввода под палец */
-        min-height: 20px; /* Комфортная высота для касания */
+        font-size: 16px;
+        padding: 8px 10px;
+        min-height: 20px;
     }
 
     .alpha-group {
-        gap: 4px; /* Более плотная сетка букв */
+        gap: 4px;
     }
 
     .alpha-btn {
-        min-width: 32px; /* Ширина кнопки буквы под палец */
-        min-height: 34px; /* Высота кнопки буквы под палец */
-        padding: 5px 6px; /* Компактные поля */
-        font-size: 13px; /* Размер шрифта буквы */
+        min-width: 32px;
+        min-height: 34px;
+        padding: 5px 6px;
+        font-size: 13px;
     }
 
     /* 6. СЕТКИ КАРТОЧЕК ИСПОЛНИТЕЛЕЙ, ПЕСЕН И ГЛАВНОЙ */
     #song-list,
     #global-songs-list {
-        grid-template-columns: 1fr; /* Длинные названия песен выводим в 1 колонку во всю ширину */
-        gap: 8px; /* Расстояние между карточками */
+        grid-template-columns: 1fr;
+        gap: 8px;
     }
 
     #song-list.artists-grid,
     #song-list.home-grid {
-        grid-template-columns: repeat(2, 1fr); /* Исполнители и квадратные карточки — 2 колонки */
-        gap: 10px; /* Расстояние между карточками */
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
     }
 
     #song-list li.artist-card,
     #song-list li.song-card,
     #global-songs-list li.song-card {
-        height: 60px; /* Чуть более компактная высота карточки для телефона */
-        padding: 8px 12px; /* Внутренние отступы */
-        font-size: 15px; /* Размер названия */
+        height: 60px;
+        padding: 8px 12px;
+        font-size: 15px;
     }
 
     .home-card-overlay {
-        padding: 20px 8px 8px; /* Компактное затемнение снизу карточки */
+        padding: 20px 8px 8px;
     }
 
     .home-card-title {
-        font-size: 14px; /* Размер названия на главной */
+        font-size: 14px;
     }
 
     .btn-fav {
-        min-width: 44px; /* Минимальная зона касания 44x44px по стандарту Android Material */
-        min-height: 44px; /* Минимальная зона касания 44x44px */
-        justify-content: center; /* Центрируем иконку внутри области нажатия */
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
     }
 
     /* 7. ПАГИНАЦИЯ И НИЖНЯЯ ПАНЕЛЬ (FOOTER) */
     .bottom-fixed-area {
-        padding-top: 8px; /* Компактный отступ сверху */
-        gap: 8px; /* Расстояние между пагинацией и футером */
+        padding-top: 8px;
+        gap: 8px;
     }
 
     .pagination-panel {
@@ -284,7 +284,6 @@
         white-space: nowrap;
     }
 
-    /* Укорачиваем кнопки "← Назад" и "Вперёд →" на телефоне до стрелок */
     .page-btn:first-child {
         font-size: 0;
     }
@@ -306,7 +305,6 @@
         flex: 0 0 auto;
     }
 
-    /* Компактная нижняя панель (футер) в 2 аккуратные строки */
     .source-switcher.footer-bar {
         flex-wrap: wrap;
         overflow-x: visible;
@@ -337,7 +335,6 @@
         line-height: 1.2;
     }
 
-    /* Обе ссылки встают рядом в одну компактную строку по центру */
     .footer-links {
         margin-left: 0;
         flex-direction: row;
@@ -352,35 +349,35 @@
         font-size: 11px;
     }
 
-    /* 8. МОДАЛЬНОЕ ОКНО С ТЕКСТОМ И АККОРДАМИ ПЕСНИ (НА ВЕСЬ ЭКРАН ANDROID) */
+    /* 8. МОДАЛЬНОЕ ОКНО С ТЕКСТОМ И АККОРДАМИ ПЕСНИ (НА ВЕСЬ ЭКРАН) */
     #song-modal {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
         flex-direction: column;
         overflow: hidden;
-        top: 0; /* Прижимаем к верхнему краю экрана */
-        left: 0; /* Прижимаем к левому краю */
-        width: 100vw; /* На всю ширину */
-        height: 100dvh; /* На всю динамическую высоту экрана */
-        border-radius: 0; /* Убираем скругление углов */
-        border: none; /* Убираем рамку */
-        padding-top: calc(10px + env(safe-area-inset-top)); /* Отступ под камеру сверху */
-        padding-bottom: calc(10px + env(safe-area-inset-bottom)); /* Отступ под панель жестов снизу */
-        padding-left: 12px; /* Левый отступ */
-        padding-right: 12px; /* Правый отступ */
+        border-radius: 0;
+        border: none;
+        padding-top: calc(10px + env(safe-area-inset-top));
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
+        padding-left: 12px;
+        padding-right: 12px;
     }
 
     .modal-header {
-        padding-bottom: 8px; /* Компактный отступ под шапкой песни */
-        margin-bottom: 10px; /* Отступ до текста песни */
-        gap: 8px; /* Расстояние между заголовком и кнопками управления */
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+        gap: 8px;
     }
 
     #modal-title {
-        font-size: 17px; /* Оптимальный размер названия песни */
+        font-size: 17px;
     }
 
     .controls {
         width: 100%;
-        flex-wrap: nowrap; /* Запрещаем перенос кнопки закрытия на вторую строку */
+        flex-wrap: nowrap;
         justify-content: space-between;
         align-items: center;
         gap: 3px;
@@ -393,7 +390,7 @@
     }
 
     .controls .control-val {
-        min-width: 22px; /* Сужаем счётчик тональности и шрифта, чтобы сэкономить место */
+        min-width: 22px;
         font-size: 13px;
     }
 
@@ -402,20 +399,18 @@
         height: 18px;
     }
 
-    /* Компактная кнопка закрытия в конце той же строки */
     .controls .btn-close {
         margin-left: auto;
         padding: 4px 10px;
-        font-size: 0; /* Скрываем длинную надпись "Закрыть (Esc)" на телефоне */
+        font-size: 0;
     }
 
     .controls .btn-close::before {
-        content: "✕ Esc"; /* Оставляем только крупный понятный крестик */
+        content: "✕ Esc";
         font-size: 15px;
         font-weight: 700;
     }
 
-    /* Скрываем кнопку переключения 3/4/5 столбцов на телефоне */
     #btn-columns {
         display: none;
     }
@@ -482,16 +477,16 @@
 @media (max-width: 380px) {
     #song-list.artists-grid,
     #song-list.home-grid {
-        gap: 8px; /* Уменьшаем зазор между карточками на узких экранах */
+        gap: 8px;
     }
 
     .alpha-btn {
-        min-width: 28px; /* Чуть компактнее кнопки алфавита */
+        min-width: 28px;
         min-height: 32px;
         font-size: 12px;
     }
 
     .song-column {
-        font-size: 13px; /* Чуть меньше шрифт аккордов, чтобы табулатуры помещались без переноса */
+        font-size: 13px;
     }
 }
