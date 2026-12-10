@@ -42,8 +42,6 @@
         return tooltipEl;
     }
 
-    // Проверка: открытый ли это аккорд, и постановка баррэ в 1-ю ячейку грифа при сдвиге
-    // Автоматическое баррэ для формата "1| - | 💀 | - | - |"
     // Сдвиг всех ячеек струны на +1 лад вправо и постановка баррэ (💀) на 1-м ладу
     function shiftStringsRightWithBarre(diagram) {
         var lines = diagram.split('\n');
@@ -52,27 +50,24 @@
             var firstPipe = line.indexOf('|');
             var lastPipe = line.lastIndexOf('|');
 
-            // Верхнюю строку с номерами ладов ("   1   2   3   4") не трогаем
             if (firstPipe === -1 || lastPipe <= firstPipe) {
                 return line;
             }
 
-            var prefix = line.slice(0, firstPipe); // Номер струны ("1", "2"...)
-            var inner = line.slice(firstPipe + 1, lastPipe); // Содержимое между крайними "|"
+            var prefix = line.slice(0, firstPipe);
+            var inner = line.slice(firstPipe + 1, lastPipe);
             var cells = inner.split('|');
 
             if (cells.length < 2) return line;
 
-            // Проверяем, не заглушена ли струна целиком (например, " X " или " x ")
             var isMuted = cells.some(function (c) {
                 return /^\s*[xXхХ]\s*$/.test(c);
             });
 
             if (isMuted) {
-                return line; // Заглушённую струну не зажимаем
+                return line;
             }
 
-            // Сдвигаем ячейки вправо на 1 позицию (последняя уходит, первая становится " 💀 ")
             var shiftedCells = [' 💀 '];
             for (var i = 0; i < cells.length - 1; i++) {
                 shiftedCells.push(cells[i]);
@@ -104,30 +99,16 @@
         var db = (typeof CHORDS_DB !== 'undefined') ? CHORDS_DB : window.CHORDS_DB;
         if (!db || !rawChord) return null;
 
-        var clean = rawChord.trim();
+        // Очищаем от скобок, пробелов и мусора по краям
+        var clean = rawChord.replace(/[()\[\]]/g, '').trim();
+        var noBass = clean.split('/')[0].trim();
 
-        // 1. Точное совпадение в базе (если аккорд не содержит #, чтобы для # строилось баррэ)
-        if (clean.indexOf('#') === -1) {
-            var exact = lookupInDb(db, clean);
-            if (exact) return { name: clean, diagram: exact.diagram };
-        }
-
-        // 2. Без слэш-баса
-        var noBass = clean.split('/')[0];
-        if (noBass.indexOf('#') === -1) {
-            var exactNoBass = lookupInDb(db, noBass);
-            if (exactNoBass) return { name: clean, diagram: exactNoBass.diagram };
-        }
-
-        // 3. Разбираем ноту, # или b и суффикс
         var match = noBass.match(/^([A-H])([#b]?)(.*)$/);
-        if (!match) return null;
 
-        var root = match[1];
-        var accidental = match[2];
-        var suffix = match[3];
+        if (match && match[2] === '#') {
+            var root = match[1];
+            var suffix = match[3];
 
-        if (accidental === '#') {
             if (root === 'E') {
                 var fMatch = lookupInDb(db, 'F' + suffix);
                 if (fMatch) return { name: clean + ' (F' + suffix + ')', diagram: fMatch.diagram };
@@ -146,8 +127,9 @@
             }
         }
 
-        if (accidental === 'b') {
-            // Переводим бемоль в диез предыдущей ноты (например, Bb -> A#, Eb -> D#, Ab -> G#)
+        if (match && match[2] === 'b') {
+            var flatRoot = match[1];
+            var flatSuffix = match[3];
             var flatToSharpMap = {
                 'D': 'C#',
                 'E': 'D#',
@@ -156,98 +138,27 @@
                 'B': 'A#',
                 'H': 'A#'
             };
-            if (root === 'F') {
+            if (flatRoot === 'F') {
                 var eMatch = lookupInDb(db, 'E' + suffix);
                 if (eMatch) return { name: clean + ' (E' + suffix + ')', diagram: eMatch.diagram };
             }
-            if (root === 'C') {
+            if (flatRoot === 'C') {
                 var hMatch = lookupInDb(db, 'H' + suffix);
                 if (hMatch) return { name: clean + ' (H' + suffix + ')', diagram: hMatch.diagram };
             }
-            if (flatToSharpMap[root]) {
-                return findChordDiagram(flatToSharpMap[root] + suffix);
+            if (flatToSharpMap[flatRoot]) {
+                var fromSharp = findChordDiagram(flatToSharpMap[flatRoot] + flatSuffix);
+                if (fromSharp) {
+                    return { name: clean, diagram: fromSharp.diagram };
+                }
             }
         }
 
-        return null;
-    }
-
-    function lookupInDb(db, chordName) {
-        if (db[chordName]) return { dbKey: chordName, diagram: db[chordName] };
-
-        var alt = null;
-        if (chordName.charAt(0) === 'H') {
-            alt = 'B' + chordName.slice(1);
-        } else if (chordName.charAt(0) === 'B' && chordName.charAt(1) !== 'b') {
-            alt = 'H' + chordName.slice(1);
-        }
-
-        if (alt && db[alt]) {
-            return { dbKey: alt, diagram: db[alt] };
-        }
-        return null;
-    }
-
-    function findChordDiagram(rawChord) {
-        var db = (typeof CHORDS_DB !== 'undefined') ? CHORDS_DB : window.CHORDS_DB;
-        if (!db || !rawChord) return null;
-
-        var clean = rawChord.trim();
-
-        // 1. Точное совпадение в базе
         var exact = lookupInDb(db, clean);
         if (exact) return { name: clean, diagram: exact.diagram };
 
-        // 2. Без слэш-баса
-        var noBass = clean.split('/')[0];
         var exactNoBass = lookupInDb(db, noBass);
         if (exactNoBass) return { name: clean, diagram: exactNoBass.diagram };
-
-        // 3. Разбираем ноту, # или b и суффикс
-        var match = noBass.match(/^([A-H])([#b]?)(.*)$/);
-        if (!match) return null;
-
-        var root = match[1];
-        var accidental = match[2];
-        var suffix = match[3];
-
-        if (accidental === '#') {
-            if (root === 'E') {
-                var fMatch = lookupInDb(db, 'F' + suffix);
-                if (fMatch) return { name: clean + ' (F' + suffix + ')', diagram: fMatch.diagram };
-            }
-            if (root === 'H' || root === 'B') {
-                var cMatch = lookupInDb(db, 'C' + suffix);
-                if (cMatch) return { name: clean + ' (C' + suffix + ')', diagram: cMatch.diagram };
-            }
-
-            var baseSharp = lookupInDb(db, root + suffix);
-            if (baseSharp) {
-                return {
-                    name: clean + ' (+1 лад от ' + baseSharp.dbKey + ')',
-                    diagram: shiftDiagramFrets(baseSharp.diagram, 1, true)
-                };
-            }
-        }
-
-        if (accidental === 'b') {
-            if (root === 'F') {
-                var eMatch = lookupInDb(db, 'E' + suffix);
-                if (eMatch) return { name: clean + ' (E' + suffix + ')', diagram: eMatch.diagram };
-            }
-            if (root === 'C') {
-                var hMatch = lookupInDb(db, 'H' + suffix);
-                if (hMatch) return { name: clean + ' (H' + suffix + ')', diagram: hMatch.diagram };
-            }
-
-            var baseFlat = lookupInDb(db, root + suffix);
-            if (baseFlat) {
-                return {
-                    name: clean + ' (-1 лад от ' + baseFlat.dbKey + ')',
-                    diagram: shiftDiagramFrets(baseFlat.diagram, -1, false)
-                };
-            }
-        }
 
         return null;
     }
@@ -353,7 +264,7 @@
             if (tooltipEl && tooltipEl.style.display === 'block' && currentChordName === chordEl.textContent.trim()) {
                 hideTooltip(true);
             } else {
-                showTooltipForChord(e.target.closest('#song-text-wrapper .chord'));
+                showTooltipForChord(chordEl);
             }
         }
     });
