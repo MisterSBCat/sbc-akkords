@@ -2,15 +2,25 @@ const CACHE_NAME = 'sbc-akkords-v1.3';
 const URLS_TO_CACHE = [
   '/sbc-akkords/',
   '/sbc-akkords/index.html',
+  '/sbc-akkords/manifest.json',
   '/sbc-akkords/css/main.css',
   '/sbc-akkords/css/mobile-android.css',
-  '/sbc-akkords/js/app.js'
+  '/sbc-akkords/js/storage.js',
+  '/sbc-akkords/js/chords.js',
+  '/sbc-akkords/js/crypto-loader.js',
+  '/sbc-akkords/js/app.js',
+  '/sbc-akkords/js/guitar_chords_skull.js',
+  '/sbc-akkords/js/chord-tooltip.js'
 ];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(URLS_TO_CACHE))
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(
+        URLS_TO_CACHE.map(url => cache.add(url).catch(() => null))
+      )
+    )
   );
 });
 
@@ -32,11 +42,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Для HTML, JS и CSS сначала запрашиваем свежую версию с сервера, а при офлайне — берём из кеша
+  // Для локальных файлов сайта: сначала свежая версия с сервера, при офлайне — из кэша
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        if (response && response.status === 200) {
+        if (response && response.status === 200 && response.type === 'basic') {
           const responseClone = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
         }
