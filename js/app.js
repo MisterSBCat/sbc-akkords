@@ -1358,12 +1358,16 @@ function loadSong(song, forcePublic) {
 var savedScrollY = 0;
 
 function openModal() {
+    stopAutoScroll();
+    var wrapper = document.getElementById('song-text-wrapper');
+    if (wrapper) wrapper.scrollTop = 0;
     savedScrollY = getMainScrollTop();
     document.getElementById('main-container').style.display = 'none';
     document.getElementById('song-modal').style.display = 'flex';
 }
 
 function closeModal() {
+    stopAutoScroll();
     document.getElementById('song-modal').style.display = 'none';
     document.getElementById('main-container').style.display = 'flex';
     setMainScrollTop(savedScrollY, false);
@@ -1381,6 +1385,94 @@ function changeFontSize(delta) {
     if (currentFontSize > 30) currentFontSize = 30;
     updateFontSizeDisplay();
     distributeColumns();
+}
+
+// --- Автопрокрутка текста песни на мобильной версии ---
+var autoScrollSpeed = 0; // 0 = выкл, 1..10 = скорость
+var _lastSavedScrollSpeed = 3;
+var _autoScrollRafId = null;
+var _autoScrollLastTime = 0;
+var _autoScrollAccumulator = 0;
+
+function updateAutoScrollDisplay() {
+    var el = document.getElementById('autoscroll-display');
+    if (!el) return;
+    el.textContent = autoScrollSpeed;
+    el.classList.toggle('is-scrolling', autoScrollSpeed > 0);
+}
+
+function stopAutoScroll() {
+    autoScrollSpeed = 0;
+    _autoScrollAccumulator = 0;
+    _autoScrollLastTime = 0;
+    if (_autoScrollRafId) {
+        cancelAnimationFrame(_autoScrollRafId);
+        _autoScrollRafId = null;
+    }
+    updateAutoScrollDisplay();
+}
+
+function toggleAutoScrollPause() {
+    if (autoScrollSpeed > 0) {
+        _lastSavedScrollSpeed = autoScrollSpeed;
+        stopAutoScroll();
+    } else {
+        changeAutoScroll(_lastSavedScrollSpeed || 3);
+    }
+}
+
+function changeAutoScroll(delta) {
+    autoScrollSpeed += delta;
+    if (autoScrollSpeed < 0) autoScrollSpeed = 0;
+    if (autoScrollSpeed > 10) autoScrollSpeed = 10;
+
+    if (autoScrollSpeed > 0) {
+        _lastSavedScrollSpeed = autoScrollSpeed;
+    }
+
+    updateAutoScrollDisplay();
+
+    if (autoScrollSpeed === 0) {
+        stopAutoScroll();
+    } else if (!_autoScrollRafId) {
+        _autoScrollLastTime = performance.now();
+        _autoScrollRafId = requestAnimationFrame(stepAutoScroll);
+    }
+}
+
+function stepAutoScroll(now) {
+    if (autoScrollSpeed <= 0) {
+        _autoScrollRafId = null;
+        return;
+    }
+
+    var wrapper = document.getElementById('song-text-wrapper');
+    if (!wrapper || document.getElementById('song-modal').style.display !== 'flex') {
+        stopAutoScroll();
+        return;
+    }
+
+    var dt = (now - _autoScrollLastTime) / 1000;
+    _autoScrollLastTime = now;
+    if (dt > 0.1) dt = 0.016; // Защита от скачка при сворачивании вкладки
+
+    // Скорость: от ~12 px/сек на "1" до ~120 px/сек на "10"
+    var pxPerSec = autoScrollSpeed * 12;
+    _autoScrollAccumulator += pxPerSec * dt;
+
+    if (_autoScrollAccumulator >= 1) {
+        var stepPx = Math.floor(_autoScrollAccumulator);
+        _autoScrollAccumulator -= stepPx;
+        wrapper.scrollTop += stepPx;
+
+        // Если дошли до самого низа песни — автоматически останавливаем
+        if (wrapper.scrollTop + wrapper.clientHeight >= wrapper.scrollHeight - 2) {
+            stopAutoScroll();
+            return;
+        }
+    }
+
+    _autoScrollRafId = requestAnimationFrame(stepAutoScroll);
 }
 
 window.addEventListener('resize', function() {
