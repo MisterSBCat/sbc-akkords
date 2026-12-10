@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sbc-akkords-v4';
+const CACHE_NAME = 'sbc-akkords-v1.3';
 const URLS_TO_CACHE = [
   '/sbc-akkords/',
   '/sbc-akkords/index.html',
