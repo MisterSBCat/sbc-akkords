@@ -271,5 +271,22 @@
         }
     </script>
 
+    <div id="search-loader-modal" class="info-modal-overlay">
+        <div class="info-modal-box info-modal-box--sm" style="text-align: center;">
+            <div class="info-modal-header" style="justify-content: center;">
+                <h3>Подготовка глобального поиска</h3>
+            </div>
+            <p style="font-size: 14px; color: #d0d8e0; margin: 0 0 16px 0; line-height: 1.5;">
+                Для работы поиска по всем песням приложение загружает базу всех исполнителей на ваш телефон. Просьба подождать...
+            </p>
+            <div style="width: 100%; height: 12px; background: rgba(255,255,255,0.12); border-radius: 8px; overflow: hidden; margin-bottom: 10px; border: 1px solid rgba(0,255,255,0.3);">
+                <div id="search-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #00b4db, #00ffff); transition: width 0.15s ease;"></div>
+            </div>
+            <div id="search-progress-text" style="font-size: 15px; font-weight: 700; color: #00ffff;">
+                Загружается... 0%
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
