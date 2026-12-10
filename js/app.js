@@ -539,7 +539,6 @@ function renderHomeCards() {
 function openHomeArtist(artist) {
     previousMode = 'home';
     savedArtistsScrollY = getMainScrollTop();
-    document.getElementById('song-list').classList.remove('home-grid');
     openArtistFolder(artist, 'home-songs');
 }
 
@@ -689,7 +688,7 @@ function renderArtistsList() {
             li.onclick = function() {
                 previousMode = 'internet';
                 savedArtistsScrollY = getMainScrollTop();
-                openArtistFolder({ name: artistName, folder: artistFolder }, 'internet-songs');
+                istFolder({ name: artistName, folder: artistFolder }, 'internet-songs');
             };
             listElement.appendChild(li);
         })(pageItems[j]);
@@ -859,6 +858,9 @@ function openArtistFolder(artist, modeOverride) {
         return;
     }
 
+    var titleEl = document.getElementById('list-title');
+    if (titleEl) titleEl.textContent = artistName + ' — загрузка...';
+    
     var oldScript = document.getElementById('dynamic-db-script');
     if (oldScript) oldScript.remove();
 
