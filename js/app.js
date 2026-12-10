@@ -539,6 +539,7 @@ function renderHomeCards() {
 function openHomeArtist(artist) {
     previousMode = 'home';
     savedArtistsScrollY = getMainScrollTop();
+    document.getElementById('song-list').classList.remove('home-grid');
     openArtistFolder(artist, 'home-songs');
 }
 
@@ -688,7 +689,7 @@ function renderArtistsList() {
             li.onclick = function() {
                 previousMode = 'internet';
                 savedArtistsScrollY = getMainScrollTop();
-                istFolder({ name: artistName, folder: artistFolder }, 'internet-songs');
+                openArtistFolder({ name: artistName, folder: artistFolder }, 'internet-songs');
             };
             listElement.appendChild(li);
         })(pageItems[j]);
@@ -830,77 +831,63 @@ function findRealArtistFolder(artist) {
 }
 
 function openArtistFolder(artist, modeOverride) {
-    try {
-        var globalSec = document.getElementById('global-songs-section');
-        if (globalSec) globalSec.style.display = 'none';
+    var globalSec = document.getElementById('global-songs-section');
+    if (globalSec) globalSec.style.display = 'none';
 
-        var artistName = getItemName(artist);
-        currentDbMode = modeOverride || 'internet-songs';
-        var resolvedFolder = findRealArtistFolder(artist);
+    var artistName = getItemName(artist);
+    currentDbMode = modeOverride || 'internet-songs';
+    var resolvedFolder = findRealArtistFolder(artist);
 
-        if (!resolvedFolder) {
-            alert('Ошибка: пустая папка для исполнителя: ' + JSON.stringify(artist));
-            return;
-        }
+    currentArtistFolder = CLOUD_BASE_URL + resolvedFolder + '/';
+    currentArtistName = artistName;
+    currentLetterFilter = null;
+    currentSearchQuery = "";
+    currentPage = 1;
 
-        currentArtistFolder = CLOUD_BASE_URL + String(resolvedFolder).replace(/^\/+|\/+$/g, '') + '/';
-        currentArtistName = artistName;
-        currentLetterFilter = null;
-        currentSearchQuery = "";
-        currentPage = 1;
+    var searchInput = document.getElementById('search-input');
+    if (searchInput) searchInput.value = "";
 
-        var searchInput = document.getElementById('search-input');
-        if (searchInput) searchInput.value = "";
+    var listUrl = currentArtistFolder + 'songs_list.js';
 
-        var listUrl = currentArtistFolder + 'songs_list.js';
-
-        if (_artistSongsListCache[listUrl]) {
-            activeSongsList = _artistSongsListCache[listUrl];
-            document.getElementById('btn-back-artists').style.display = 'inline-block';
-            renderList(artistName);
-            renderAlphabetButtons();
-            setMainScrollTop(0, false);
-            updateBackgroundScroll();
-            return;
-        }
-
-        var titleEl = document.getElementById('list-title');
-        if (titleEl) titleEl.textContent = artistName + ' — загрузка...';
-
-        var oldScript = document.getElementById('dynamic-db-script');
-        if (oldScript) oldScript.remove();
-
-        window.songsList = null;
-
-        var script = document.createElement('script');
-        script.id = 'dynamic-db-script';
-        script.src = listUrl;
-
-        script.onload = function() {
-            var loaded = window.songsList || [];
-            _artistSongsListCache[listUrl] = loaded;
-            activeSongsList = loaded;
-            document.getElementById('btn-back-artists').style.display = 'inline-block';
-            renderList(artistName);
-            renderAlphabetButtons();
-            setMainScrollTop(0, false);
-            updateBackgroundScroll();
-        };
-
-        script.onerror = function() {
-            document.getElementById('btn-back-artists').style.display = 'inline-block';
-            document.getElementById('list-title').textContent = artistName;
-            document.getElementById('song-list').innerHTML =
-                '<li>Не удалось загрузить: ' + listUrl + '</li>';
-            activeSongsList = [];
-            renderPagination(1);
-            renderAlphabetButtons();
-        };
-
-        document.body.appendChild(script);
-    } catch (err) {
-        alert('Ошибка JS при открытии исполнителя: ' + err.message);
+    if (_artistSongsListCache[listUrl]) {
+        activeSongsList = _artistSongsListCache[listUrl];
+        document.getElementById('btn-back-artists').style.display = 'inline-block';
+        renderList(artistName);
+        renderAlphabetButtons();
+        setMainScrollTop(0, false);
+        updateBackgroundScroll();
+        return;
     }
+
+    var oldScript = document.getElementById('dynamic-db-script');
+    if (oldScript) oldScript.remove();
+
+    var script = document.createElement('script');
+    script.id = 'dynamic-db-script';
+    script.src = listUrl;
+
+    script.onload = function() {
+        var loaded = window.songsList || [];
+        _artistSongsListCache[listUrl] = loaded;
+        activeSongsList = loaded;
+        document.getElementById('btn-back-artists').style.display = 'inline-block';
+        renderList(artistName);
+        renderAlphabetButtons();
+        setMainScrollTop(0, false);
+        updateBackgroundScroll();
+    };
+
+    script.onerror = function() {
+        document.getElementById('btn-back-artists').style.display = 'inline-block';
+        document.getElementById('list-title').textContent = artistName;
+        document.getElementById('song-list').innerHTML =
+            '<li>Папка «' + currentArtistFolder + '» пока не загружена в базу. Перейдите во вкладку «Все исполнители» и добавьте группу через «➕ URL».</li>';
+        activeSongsList = [];
+        renderPagination(1);
+        renderAlphabetButtons();
+    };
+
+    document.body.appendChild(script);
 }
 
 
