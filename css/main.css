@@ -1088,3 +1088,7 @@ body.gradient-bg {
 .info-modal-btn:hover {
     background-color: #3b3b50;
 }
+
+.mobile-scroll-control {
+    display: none;
+}
