@@ -404,15 +404,22 @@
         text-shadow: 0 0 8px rgba(0, 255, 255, 0.8);
     }
 
-    .controls .btn {
+    .controls .btn:not(.btn-close) {
+        width: 34px; /* Одинаковая фиксированная ширина для ♭, ♯, A-, A+, -, + */
+        min-width: 34px;
         min-height: 32px;
-        padding: 4px 6px;
+        padding: 4px 0;
         font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
     }
 
     .controls .control-val {
         min-width: 18px;
         font-size: 13px;
+        text-align: center;
     }
 
     .controls-divider {
@@ -422,6 +429,7 @@
 
     .controls .btn-close {
         margin-left: auto;
+        min-height: 32px;
         padding: 4px 8px;
         font-size: 0;
     }
