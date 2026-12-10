@@ -220,6 +220,10 @@
                 <button class="btn" onclick="changeFontSize(-1)" title="Уменьшить шрифт">A-</button>
                 <span id="font-size-display" class="control-val">16</span>
                 <button class="btn" onclick="changeFontSize(1)" title="Увеличить шрифт">A+</button>
+                <span class="controls-divider mobile-scroll-control"></span>
+                <button class="btn mobile-scroll-control" onclick="changeAutoScroll(-1)" title="Замедлить прокрутку">-</button>
+                <span id="autoscroll-display" class="control-val mobile-scroll-control" onclick="toggleAutoScrollPause()" title="Пауза / Старт прокрутки">0</span>
+                <button class="btn mobile-scroll-control" onclick="changeAutoScroll(1)" title="Ускорить прокрутку">+</button>
                 <span class="controls-divider"></span>
                 <button class="btn" id="btn-columns" onclick="cycleColumns()" title="Изменить количество столбцов (3, 4 или 5)">Столбцы: 3</button>
                 <button class="btn btn-close" onclick="closeModal()">✕ Закрыть (Esc)</button>
