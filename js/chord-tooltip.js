@@ -44,76 +44,132 @@
 
     // Проверка: открытый ли это аккорд, и постановка баррэ в 1-ю ячейку грифа при сдвиге
     // Автоматическое баррэ для формата "1| - | 💀 | - | - |"
-    function applyAutoBarre(lines) {
-        var stringLineIndices = [];
-        var hasOpenStrings = false;
-
-        for (var i = 0; i < lines.length; i++) {
-            // Строка струны содержит минимум две "|"
-            if ((lines[i].match(/\|/g) || []).length >= 2) {
-                stringLineIndices.push(i);
-                var hasSkull = lines[i].indexOf('💀') !== -1;
-                var isMuted = /\|\s*[xXхХ]\s*\|/.test(lines[i]);
-                if (!hasSkull && !isMuted) {
-                    hasOpenStrings = true;
-                }
-            }
-        }
-
-        // Если все струны уже зажаты (уже стоит баррэ) — не меняем сетку
-        if (!hasOpenStrings || stringLineIndices.length === 0) {
-            return { lines: lines, barreApplied: false };
-        }
-
-        var resultLines = lines.slice();
-        for (var j = 0; j < stringLineIndices.length; j++) {
-            var idx = stringLineIndices[j];
-            var line = resultLines[idx];
-
-            // Пропускаем заглушённые струны (| X |)
-            if (/\|\s*[xXхХ]\s*\|/.test(line)) {
-                continue;
-            }
-
-            // Вставляем 💀 в первую ячейку "| - |" -> "| 💀 |"
-            resultLines[idx] = line.replace(/\|\s*-\s*\|/, '| 💀 |');
-        }
-
-        return { lines: resultLines, barreApplied: true };
-    }
-
-    // Сдвиг номеров ладов в верхней строке ("   1   2   3   4") + авто-баррэ
-    function shiftDiagramFrets(diagram, shift, useBarre) {
-        if (!shift) return diagram;
-
+    // Сдвиг всех ячеек струны на +1 лад вправо и постановка баррэ (💀) на 1-м ладу
+    function shiftStringsRightWithBarre(diagram) {
         var lines = diagram.split('\n');
-        var barreApplied = false;
-
-        if (useBarre) {
-            var barreRes = applyAutoBarre(lines);
-            lines = barreRes.lines;
-            barreApplied = barreRes.barreApplied;
-        }
 
         var shiftedLines = lines.map(function (line) {
-            // Строки струн ("1| - | 💀 |...") не трогаем, чтобы не сдвинуть номер струны "1|"
-            if (line.indexOf('|') !== -1) {
+            var firstPipe = line.indexOf('|');
+            var lastPipe = line.lastIndexOf('|');
+
+            // Верхнюю строку с номерами ладов ("   1   2   3   4") не трогаем
+            if (firstPipe === -1 || lastPipe <= firstPipe) {
                 return line;
             }
-            // В строке номеров ладов ("   1   2   3   4") прибавляем/убавляем лад
-            return line.replace(/\b(\d{1,2})\b/g, function (num) {
-                var nextFret = parseInt(num, 10) + shift;
-                return String(Math.max(1, nextFret));
+
+            var prefix = line.slice(0, firstPipe); // Номер струны ("1", "2"...)
+            var inner = line.slice(firstPipe + 1, lastPipe); // Содержимое между крайними "|"
+            var cells = inner.split('|');
+
+            if (cells.length < 2) return line;
+
+            // Проверяем, не заглушена ли струна целиком (например, " X " или " x ")
+            var isMuted = cells.some(function (c) {
+                return /^\s*[xXхХ]\s*$/.test(c);
             });
+
+            if (isMuted) {
+                return line; // Заглушённую струну не зажимаем
+            }
+
+            // Сдвигаем ячейки вправо на 1 позицию (последняя уходит, первая становится " 💀 ")
+            var shiftedCells = [' 💀 '];
+            for (var i = 0; i < cells.length - 1; i++) {
+                shiftedCells.push(cells[i]);
+            }
+
+            return prefix + '|' + shiftedCells.join('|') + '|';
         });
 
-        var result = shiftedLines.join('\n');
+        return shiftedLines.join('\n');
+    }
 
-        if (barreApplied) {
-            result += '\n[Баррэ на ' + Math.max(1, 1 + shift) + ' ладу]';
+    function lookupInDb(db, chordName) {
+        if (db[chordName]) return { dbKey: chordName, diagram: db[chordName] };
+
+        var alt = null;
+        if (chordName.charAt(0) === 'H') {
+            alt = 'B' + chordName.slice(1);
+        } else if (chordName.charAt(0) === 'B' && chordName.charAt(1) !== 'b') {
+            alt = 'H' + chordName.slice(1);
         }
 
-        return result;
+        if (alt && db[alt]) {
+            return { dbKey: alt, diagram: db[alt] };
+        }
+        return null;
+    }
+
+    function findChordDiagram(rawChord) {
+        var db = (typeof CHORDS_DB !== 'undefined') ? CHORDS_DB : window.CHORDS_DB;
+        if (!db || !rawChord) return null;
+
+        var clean = rawChord.trim();
+
+        // 1. Точное совпадение в базе (если аккорд не содержит #, чтобы для # строилось баррэ)
+        if (clean.indexOf('#') === -1) {
+            var exact = lookupInDb(db, clean);
+            if (exact) return { name: clean, diagram: exact.diagram };
+        }
+
+        // 2. Без слэш-баса
+        var noBass = clean.split('/')[0];
+        if (noBass.indexOf('#') === -1) {
+            var exactNoBass = lookupInDb(db, noBass);
+            if (exactNoBass) return { name: clean, diagram: exactNoBass.diagram };
+        }
+
+        // 3. Разбираем ноту, # или b и суффикс
+        var match = noBass.match(/^([A-H])([#b]?)(.*)$/);
+        if (!match) return null;
+
+        var root = match[1];
+        var accidental = match[2];
+        var suffix = match[3];
+
+        if (accidental === '#') {
+            if (root === 'E') {
+                var fMatch = lookupInDb(db, 'F' + suffix);
+                if (fMatch) return { name: clean + ' (F' + suffix + ')', diagram: fMatch.diagram };
+            }
+            if (root === 'H' || root === 'B') {
+                var cMatch = lookupInDb(db, 'C' + suffix);
+                if (cMatch) return { name: clean + ' (C' + suffix + ')', diagram: cMatch.diagram };
+            }
+
+            var baseSharp = lookupInDb(db, root + suffix);
+            if (baseSharp) {
+                return {
+                    name: clean + ' (баррэ от ' + baseSharp.dbKey + ')',
+                    diagram: shiftStringsRightWithBarre(baseSharp.diagram)
+                };
+            }
+        }
+
+        if (accidental === 'b') {
+            // Переводим бемоль в диез предыдущей ноты (например, Bb -> A#, Eb -> D#, Ab -> G#)
+            var flatToSharpMap = {
+                'D': 'C#',
+                'E': 'D#',
+                'G': 'F#',
+                'A': 'G#',
+                'B': 'A#',
+                'H': 'A#'
+            };
+            if (root === 'F') {
+                var eMatch = lookupInDb(db, 'E' + suffix);
+                if (eMatch) return { name: clean + ' (E' + suffix + ')', diagram: eMatch.diagram };
+            }
+            if (root === 'C') {
+                var hMatch = lookupInDb(db, 'H' + suffix);
+                if (hMatch) return { name: clean + ' (H' + suffix + ')', diagram: hMatch.diagram };
+            }
+            if (flatToSharpMap[root]) {
+                return findChordDiagram(flatToSharpMap[root] + suffix);
+            }
+        }
+
+        return null;
     }
 
     function lookupInDb(db, chordName) {
