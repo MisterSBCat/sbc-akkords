@@ -83,13 +83,40 @@ function getSongFile(item) {
     return resolveSongFileName(raw);
 }
 
+// --- Определение папки для песен из глобального поиска (с учётом спецсимволов) ---
+var _artistFolderLookupCache = null;
+
+function resolveArtistFolderByName(rawArtistName) {
+    if (!rawArtistName) return "";
+    var cleanKey = rawArtistName.toLowerCase().replace(/ё/g, "е").trim();
+
+    if (!_artistFolderLookupCache && window.internetArtists && window.internetArtists.length > 0) {
+        _artistFolderLookupCache = {};
+        for (var i = 0; i < window.internetArtists.length; i++) {
+            var a = window.internetArtists[i];
+            var aName = getItemName(a).toLowerCase().replace(/ё/g, "е").trim();
+            var aFolder = getArtistFolder(a);
+            if (aName && aFolder) {
+                _artistFolderLookupCache[aName] = aFolder;
+            }
+        }
+    }
+
+    if (_artistFolderLookupCache && _artistFolderLookupCache[cleanKey]) {
+        return _artistFolderLookupCache[cleanKey];
+    }
+
+    return rawArtistName.replace(/[?<>:*|"\\/]/g, '_');
+}
+
 function getSongFolder(item) {
     if (!item) return "";
     if (Array.isArray(item)) {
         if (item[2]) return item[2];
         var title = item[0] || "";
         var sepIdx = title.indexOf(" - ");
-        return sepIdx !== -1 ? title.slice(0, sepIdx).trim() : "";
+        var rawArtist = sepIdx !== -1 ? title.slice(0, sepIdx).trim() : "";
+        return resolveArtistFolderByName(rawArtist);
     }
     return item.folder || "";
 }
@@ -117,7 +144,8 @@ function getParsedAllSongs() {
             var folder = parts[2] || "";
             if (!folder) {
                 var sepIdx = title.indexOf(" - ");
-                if (sepIdx !== -1) folder = title.slice(0, sepIdx).trim();
+                var rawArtist = sepIdx !== -1 ? title.slice(0, sepIdx).trim() : "";
+                folder = resolveArtistFolderByName(rawArtist);
             }
             result.push([title, fileNum, folder]);
         }
@@ -220,8 +248,171 @@ function toggleSearch() {
     } else {
         panel.style.display = 'flex';
         btn.classList.add('active');
-        input.focus();
+        if (!window.allSongsIndex) {
+            ensureAllSongsIndexLoaded(function() {
+                if (input) input.focus();
+            });
+        } else {
+            if (input) input.focus();
+        }
     }
+}
+
+// --- IndexedDB для однократного сохранения 21 МБ базы на телефоне ---
+function openSongsDbCache(callback) {
+    if (!window.indexedDB) {
+        callback(null);
+        return;
+    }
+    try {
+        var req = indexedDB.open('sbc_akkords_search_db', 1);
+        req.onupgradeneeded = function(e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains('indexes')) {
+                db.createObjectStore('indexes');
+            }
+        };
+        req.onsuccess = function(e) { callback(e.target.result); };
+        req.onerror = function() { callback(null); };
+    } catch (e) {
+        callback(null);
+    }
+}
+
+function getCachedAllSongsFromDb(callback) {
+    openSongsDbCache(function(db) {
+        if (!db) { callback(null); return; }
+        try {
+            var tx = db.transaction('indexes', 'readonly');
+            var store = tx.objectStore('indexes');
+            var getReq = store.get('all_songs_v1');
+            getReq.onsuccess = function() { callback(getReq.result || null); };
+            getReq.onerror = function() { callback(null); };
+        } catch (e) {
+            callback(null);
+        }
+    });
+}
+
+function saveAllSongsToDb(rawText) {
+    openSongsDbCache(function(db) {
+        if (!db) return;
+        try {
+            var tx = db.transaction('indexes', 'readwrite');
+            tx.objectStore('indexes').put(rawText, 'all_songs_v1');
+        } catch (e) {}
+    });
+}
+
+function setSearchLoaderUI(visible, percent, customText) {
+    var modal = document.getElementById('search-loader-modal');
+    var bar = document.getElementById('search-progress-bar');
+    var txt = document.getElementById('search-progress-text');
+    if (!modal) return;
+
+    modal.style.display = visible ? 'flex' : 'none';
+    if (bar && typeof percent === 'number') {
+        bar.style.width = Math.min(100, Math.max(0, percent)) + '%';
+    }
+    if (txt) {
+        txt.textContent = customText || ('Загружается... ' + Math.round(percent || 0) + '%');
+    }
+}
+
+function extractAllSongsFromJsText(jsCode) {
+    var firstTick = jsCode.indexOf('`');
+    var lastTick = jsCode.lastIndexOf('`');
+    if (firstTick !== -1 && lastTick > firstTick) {
+        return jsCode.slice(firstTick + 1, lastTick);
+    }
+    return null;
+}
+
+function ensureAllSongsIndexLoaded(onDone) {
+    if (window.allSongsIndex) {
+        if (onDone) onDone();
+        return;
+    }
+    if (_isAllSongsIndexLoading) return;
+    _isAllSongsIndexLoading = true;
+
+    setSearchLoaderUI(true, 5, 'Проверка локальной базы...');
+
+    getCachedAllSongsFromDb(function(cachedData) {
+        if (cachedData) {
+            window.allSongsIndex = cachedData;
+            _isAllSongsIndexLoading = false;
+            setSearchLoaderUI(false, 100);
+            if (currentSearchQuery) renderGlobalSongsSearch();
+            if (onDone) onDone();
+            return;
+        }
+
+        setSearchLoaderUI(true, 1, 'Загружается... 1%');
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', ALL_SONGS_INDEX_URL, true);
+
+        xhr.onprogress = function(event) {
+            if (event.lengthComputable && event.total > 0) {
+                var pct = Math.round((event.loaded / event.total) * 95);
+                setSearchLoaderUI(true, pct, 'Загружается... ' + pct + '%');
+            } else {
+                var approxTotal = 22500000;
+                var approxPct = Math.min(95, Math.round((event.loaded / approxTotal) * 95));
+                setSearchLoaderUI(true, approxPct, 'Загружается... ' + approxPct + '%');
+            }
+        };
+
+        xhr.onload = function() {
+            if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
+                setSearchLoaderUI(true, 98, 'Обработка базы... 98%');
+                setTimeout(function() {
+                    var extracted = extractAllSongsFromJsText(xhr.responseText);
+                    if (extracted !== null) {
+                        window.allSongsIndex = extracted;
+                        saveAllSongsToDb(extracted);
+                    } else {
+                        var s = document.createElement('script');
+                        s.textContent = xhr.responseText;
+                        document.body.appendChild(s);
+                        if (window.allSongsIndex) saveAllSongsToDb(window.allSongsIndex);
+                    }
+                    _isAllSongsIndexLoading = false;
+                    setSearchLoaderUI(false, 100);
+                    if (currentSearchQuery) renderGlobalSongsSearch();
+                    if (onDone) onDone();
+                }, 50);
+            } else {
+                fallbackScriptLoad(onDone);
+            }
+        };
+
+        xhr.onerror = function() {
+            fallbackScriptLoad(onDone);
+        };
+
+        xhr.send();
+    });
+}
+
+function fallbackScriptLoad(onDone) {
+    setSearchLoaderUI(true, 50, 'Загружается база песен...');
+    var s2 = document.createElement('script');
+    s2.src = ALL_SONGS_INDEX_URL;
+    s2.onload = function() {
+        _isAllSongsIndexLoading = false;
+        if (window.allSongsIndex) saveAllSongsToDb(window.allSongsIndex);
+        setSearchLoaderUI(false, 100);
+        if (currentSearchQuery) renderGlobalSongsSearch();
+        if (onDone) onDone();
+    };
+    s2.onerror = function() {
+        _isAllSongsIndexLoading = false;
+        setSearchLoaderUI(false, 0);
+        alert('Не удалось загрузить базу поиска. Проверьте подключение к интернету.');
+    };
+    document.body.appendChild(s2);
 }
 
 function onSearchInput() {
@@ -296,6 +487,7 @@ function getFilterFirstChar(rawTitle) {
 }
 
 function renderAlphabetButtons() {
+    if (isMobileAppShell()) return;
     var enContainer = document.getElementById('alpha-en');
     var ruContainer = document.getElementById('alpha-ru');
     if (!enContainer || !ruContainer) return;
@@ -539,7 +731,6 @@ function renderHomeCards() {
 function openHomeArtist(artist) {
     previousMode = 'home';
     savedArtistsScrollY = getMainScrollTop();
-    document.getElementById('song-list').classList.remove('home-grid');
     openArtistFolder(artist, 'home-songs');
 }
 
@@ -594,6 +785,7 @@ function showInternetArtists() {
 
     script.onload = function() {
         _isInternetIndexLoading = false;
+        _artistFolderLookupCache = null;
         if (currentDbMode === 'internet-artists') {
             renderArtistsList();
             renderAlphabetButtons();
@@ -858,6 +1050,9 @@ function openArtistFolder(artist, modeOverride) {
         updateBackgroundScroll();
         return;
     }
+
+    var titleEl = document.getElementById('list-title');
+    if (titleEl) titleEl.textContent = artistName + ' — загрузка...';
 
     var oldScript = document.getElementById('dynamic-db-script');
     if (oldScript) oldScript.remove();
@@ -1353,31 +1548,16 @@ function preloadBackgroundDatabases() {
             s1.src = INTERNET_INDEX_URL;
             s1.onload = function() {
                 _isInternetIndexLoading = false;
+                _artistFolderLookupCache = null;
                 if (currentDbMode === 'internet-artists') {
                     renderArtistsList();
                     renderAlphabetButtons();
                 }
-                loadAllSongsIndexBg();
             };
             s1.onerror = function() { _isInternetIndexLoading = false; };
             document.body.appendChild(s1);
-        } else {
-            loadAllSongsIndexBg();
         }
-    }, 1000);
-}
-
-function loadAllSongsIndexBg() {
-    if (window.allSongsIndex || _isAllSongsIndexLoading) return;
-    _isAllSongsIndexLoading = true;
-    var s2 = document.createElement('script');
-    s2.src = ALL_SONGS_INDEX_URL;
-    s2.onload = function() {
-        _isAllSongsIndexLoading = false;
-        if (currentSearchQuery) renderGlobalSongsSearch();
-    };
-    s2.onerror = function() { _isAllSongsIndexLoading = false; };
-    document.body.appendChild(s2);
+    }, 1200);
 }
 
 switchDatabase('home');
