@@ -114,6 +114,48 @@ function updateColumnsButton() {
 function distributeColumns() {
     var wrapper = document.getElementById('song-text-wrapper');
     wrapper.innerHTML = '';
+
+    var lines = currentRawText.replace(/\r\n/g, '\n').split('\n');
+    var processedLines = [];
+    for (var i = 0; i < lines.length; i++) {
+        if (currentTranspose !== 0 && isChordLine(lines[i])) {
+            processedLines.push(transposeLine(lines[i], currentTranspose));
+        } else {
+            processedLines.push(lines[i]);
+        }
+    }
+
+    // --- НА ТЕЛЕФОНЕ ВЫВОДИМ ВСЮ ПЕСНЮ ЦЕЛИКОМ В ОДНУ КОЛОНКУ БЕЗ ОБРЕЗКИ ---
+    if (typeof isMobileAppShell === 'function' && isMobileAppShell()) {
+        wrapper.style.gap = '0';
+        var preMobile = document.createElement('pre');
+        preMobile.className = 'song-column';
+        preMobile.style.fontSize = currentFontSize + 'px';
+
+        var mobileHtmlLines = [];
+        for (var m = 0; m < processedLines.length; m++) {
+            if (isChordLine(processedLines[m]) && processedLines[m].trim().length > 0) {
+                mobileHtmlLines.push(highlightChordsInLine(processedLines[m]));
+            } else {
+                mobileHtmlLines.push(
+                    processedLines[m]
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                );
+            }
+        }
+        preMobile.innerHTML = mobileHtmlLines.join('\n');
+        wrapper.appendChild(preMobile);
+        return;
+    }
+    // ----------------------------------------------------------------------
+
+    wrapper.style.gap = currentColumns >= 4 ? '14px' : '24px';
+
+    // ... дальше идёт код для ПК без изменений
+    var wrapper = document.getElementById('song-text-wrapper');
+    wrapper.innerHTML = '';
     wrapper.style.gap = currentColumns >= 4 ? '14px' : '24px';
 
     var columns = [];
