@@ -5,8 +5,8 @@
   "start_url": "/sbc-akkords/",
   "scope": "/sbc-akkords/",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/sbc-akkords/icon-512.png",
