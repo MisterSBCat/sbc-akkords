@@ -4,7 +4,7 @@
     var currentChordName = null;
 
     function isMobileView() {
-        return window.matchMedia('(max-width: 768px)').matches || ('ontouchstart' in window && window.innerWidth <= 900);
+        return window.matchMedia('(max-width: 768px)').matches;
     }
 
     function createTooltip() {
