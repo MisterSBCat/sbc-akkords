@@ -43,15 +43,17 @@
     }
 
     // Проверка: открытый ли это аккорд, и постановка баррэ в 1-ю ячейку грифа при сдвиге
+    // Автоматическое баррэ для формата "1| - | 💀 | - | - |"
     function applyAutoBarre(lines) {
         var stringLineIndices = [];
         var hasOpenStrings = false;
 
         for (var i = 0; i < lines.length; i++) {
-            if (lines[i].indexOf('|') !== -1) {
+            // Строка струны содержит минимум две "|"
+            if ((lines[i].match(/\|/g) || []).length >= 2) {
                 stringLineIndices.push(i);
                 var hasSkull = lines[i].indexOf('💀') !== -1;
-                var isMuted = /^\s*[xXхХ]/.test(lines[i]) || /\|\s*[xXхХ]\s*\|/.test(lines[i]);
+                var isMuted = /\|\s*[xXхХ]\s*\|/.test(lines[i]);
                 if (!hasSkull && !isMuted) {
                     hasOpenStrings = true;
                 }
@@ -68,19 +70,19 @@
             var idx = stringLineIndices[j];
             var line = resultLines[idx];
 
-            // Пропускаем заглушённые струны (X)
-            if (/^\s*[xXхХ]/.test(line) || /\|\s*[xXхХ]\s*\|/.test(line)) {
+            // Пропускаем заглушённые струны (| X |)
+            if (/\|\s*[xXхХ]\s*\|/.test(line)) {
                 continue;
             }
 
-            // Ставим баррэ (💀) в первую ячейку "| - - - |" -> "| - 💀 - |"
-            resultLines[idx] = line.replace(/\|\s*-\s*-\s*-\s*\|/, '| - 💀 - |');
+            // Вставляем 💀 в первую ячейку "| - |" -> "| 💀 |"
+            resultLines[idx] = line.replace(/\|\s*-\s*\|/, '| 💀 |');
         }
 
         return { lines: resultLines, barreApplied: true };
     }
 
-    // Сдвиг номеров ладов + автоматическое баррэ при необходимости
+    // Сдвиг номеров ладов в верхней строке ("   1   2   3   4") + авто-баррэ
     function shiftDiagramFrets(diagram, shift, useBarre) {
         if (!shift) return diagram;
 
@@ -93,36 +95,19 @@
             barreApplied = barreRes.barreApplied;
         }
 
-        var hasFretNumbers = false;
-
         var shiftedLines = lines.map(function (line) {
+            // Строки струн ("1| - | 💀 |...") не трогаем, чтобы не сдвинуть номер струны "1|"
             if (line.indexOf('|') !== -1) {
-                return line.replace(/(^|\s)(\d{1,2})(?=\s|$|fr|лад)/gi, function (m, pre, num) {
-                    hasFretNumbers = true;
-                    var nextFret = parseInt(num, 10) + shift;
-                    return pre + Math.max(1, nextFret);
-                });
+                return line;
             }
+            // В строке номеров ладов ("   1   2   3   4") прибавляем/убавляем лад
             return line.replace(/\b(\d{1,2})\b/g, function (num) {
-                hasFretNumbers = true;
                 var nextFret = parseInt(num, 10) + shift;
                 return String(Math.max(1, nextFret));
             });
         });
 
         var result = shiftedLines.join('\n');
-
-        // Если в исходной схеме не было номеров ладов — добавляем их снизу
-        if (!hasFretNumbers) {
-            var startFret = 1 + shift;
-            if (startFret < 1) startFret = 1;
-            var fretLabels = [];
-            for (var f = 0; f < 4; f++) {
-                var fNum = startFret + f;
-                fretLabels.push(fNum < 10 ? '  ' + fNum + '   ' : '  ' + fNum + '  ');
-            }
-            result += '\n' + fretLabels.join('');
-        }
 
         if (barreApplied) {
             result += '\n[Баррэ на ' + Math.max(1, 1 + shift) + ' ладу]';
