@@ -42,15 +42,60 @@
         return tooltipEl;
     }
 
-    // Сдвиг номеров ладов в схеме на +1 (для #) или -1 (для b)
-    function shiftDiagramFrets(diagram, shift) {
+    // Проверка: открытый ли это аккорд, и постановка баррэ в 1-ю ячейку грифа при сдвиге
+    function applyAutoBarre(lines) {
+        var stringLineIndices = [];
+        var hasOpenStrings = false;
+
+        for (var i = 0; i < lines.length; i++) {
+            if (lines[i].indexOf('|') !== -1) {
+                stringLineIndices.push(i);
+                var hasSkull = lines[i].indexOf('💀') !== -1;
+                var isMuted = /^\s*[xXхХ]/.test(lines[i]) || /\|\s*[xXхХ]\s*\|/.test(lines[i]);
+                if (!hasSkull && !isMuted) {
+                    hasOpenStrings = true;
+                }
+            }
+        }
+
+        // Если все струны уже зажаты (уже стоит баррэ) — не меняем сетку
+        if (!hasOpenStrings || stringLineIndices.length === 0) {
+            return { lines: lines, barreApplied: false };
+        }
+
+        var resultLines = lines.slice();
+        for (var j = 0; j < stringLineIndices.length; j++) {
+            var idx = stringLineIndices[j];
+            var line = resultLines[idx];
+
+            // Пропускаем заглушённые струны (X)
+            if (/^\s*[xXхХ]/.test(line) || /\|\s*[xXхХ]\s*\|/.test(line)) {
+                continue;
+            }
+
+            // Ставим баррэ (💀) в первую ячейку "| - - - |" -> "| - 💀 - |"
+            resultLines[idx] = line.replace(/\|\s*-\s*-\s*-\s*\|/, '| - 💀 - |');
+        }
+
+        return { lines: resultLines, barreApplied: true };
+    }
+
+    // Сдвиг номеров ладов + автоматическое баррэ при необходимости
+    function shiftDiagramFrets(diagram, shift, useBarre) {
         if (!shift) return diagram;
 
         var lines = diagram.split('\n');
+        var barreApplied = false;
+
+        if (useBarre) {
+            var barreRes = applyAutoBarre(lines);
+            lines = barreRes.lines;
+            barreApplied = barreRes.barreApplied;
+        }
+
         var hasFretNumbers = false;
 
         var shiftedLines = lines.map(function (line) {
-            // Если это строка струны (содержит | и - или 💀), не трогаем её, кроме цифр ладов по краям
             if (line.indexOf('|') !== -1) {
                 return line.replace(/(^|\s)(\d{1,2})(?=\s|$|fr|лад)/gi, function (m, pre, num) {
                     hasFretNumbers = true;
@@ -58,7 +103,6 @@
                     return pre + Math.max(1, nextFret);
                 });
             }
-            // Строка с подписями ладов (например: "  1   2   3   4" или "3 лад")
             return line.replace(/\b(\d{1,2})\b/g, function (num) {
                 hasFretNumbers = true;
                 var nextFret = parseInt(num, 10) + shift;
@@ -68,7 +112,7 @@
 
         var result = shiftedLines.join('\n');
 
-        // Если в исходной схеме вообще не было цифр ладов, подписываем лады под грифом
+        // Если в исходной схеме не было номеров ладов — добавляем их снизу
         if (!hasFretNumbers) {
             var startFret = 1 + shift;
             if (startFret < 1) startFret = 1;
@@ -80,10 +124,13 @@
             result += '\n' + fretLabels.join('');
         }
 
+        if (barreApplied) {
+            result += '\n[Баррэ на ' + Math.max(1, 1 + shift) + ' ладу]';
+        }
+
         return result;
     }
 
-    // Вспомогательный поиск базового имени в CHORDS_DB с учётом H/B
     function lookupInDb(db, chordName) {
         if (db[chordName]) return { dbKey: chordName, diagram: db[chordName] };
 
@@ -100,7 +147,6 @@
         return null;
     }
 
-    // Поиск аккорда в CHORDS_DB + автоматический сдвиг для # (+1 лад) и b (-1 лад)
     function findChordDiagram(rawChord) {
         var db = (typeof CHORDS_DB !== 'undefined') ? CHORDS_DB : window.CHORDS_DB;
         if (!db || !rawChord) return null;
@@ -111,12 +157,12 @@
         var exact = lookupInDb(db, clean);
         if (exact) return { name: clean, diagram: exact.diagram };
 
-        // 2. Отбрасываем слэш-бас (например, F#m/C# -> F#m)
+        // 2. Без слэш-баса
         var noBass = clean.split('/')[0];
         var exactNoBass = lookupInDb(db, noBass);
         if (exactNoBass) return { name: clean, diagram: exactNoBass.diagram };
 
-        // 3. Разбираем ноту, знак альтерации (# или b) и суффикс (m, 7, sus4 и т.д.)
+        // 3. Разбираем ноту, # или b и суффикс
         var match = noBass.match(/^([A-H])([#b]?)(.*)$/);
         if (!match) return null;
 
@@ -124,9 +170,7 @@
         var accidental = match[2];
         var suffix = match[3];
 
-        // Если есть диез (#) -> берём чистый аккорд и сдвигаем лады на +1
         if (accidental === '#') {
-            // Особые случаи E# -> F, H# -> C
             if (root === 'E') {
                 var fMatch = lookupInDb(db, 'F' + suffix);
                 if (fMatch) return { name: clean + ' (F' + suffix + ')', diagram: fMatch.diagram };
@@ -140,14 +184,12 @@
             if (baseSharp) {
                 return {
                     name: clean + ' (+1 лад от ' + baseSharp.dbKey + ')',
-                    diagram: shiftDiagramFrets(baseSharp.diagram, 1)
+                    diagram: shiftDiagramFrets(baseSharp.diagram, 1, true)
                 };
             }
         }
 
-        // Если есть бемоль (b) -> берём чистый аккорд и сдвигаем лады на -1
         if (accidental === 'b') {
-            // Особые случаи Fb -> E, Cb -> H
             if (root === 'F') {
                 var eMatch = lookupInDb(db, 'E' + suffix);
                 if (eMatch) return { name: clean + ' (E' + suffix + ')', diagram: eMatch.diagram };
@@ -161,7 +203,7 @@
             if (baseFlat) {
                 return {
                     name: clean + ' (-1 лад от ' + baseFlat.dbKey + ')',
-                    diagram: shiftDiagramFrets(baseFlat.diagram, -1)
+                    diagram: shiftDiagramFrets(baseFlat.diagram, -1, false)
                 };
             }
         }
@@ -270,7 +312,7 @@
             if (tooltipEl && tooltipEl.style.display === 'block' && currentChordName === chordEl.textContent.trim()) {
                 hideTooltip(true);
             } else {
-                showTooltipForChord(chordEl);
+                showTooltipForChord(e.target.closest('#song-text-wrapper .chord'));
             }
         }
     });
