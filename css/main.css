@@ -1157,10 +1157,9 @@ body.gradient-bg {
 
 .chord-skull {
     display: inline-block;
-    width: 1ch;
+    width: 1ch;              /* Теперь 1ch считается от нормального размера шрифта (14px) */
     text-align: center;
-    font-size: 0.72em;
     line-height: 1;
-    vertical-align: middle;
-    overflow: visible;
+    transform: scale(0.75);  /* Уменьшаем визуально, не ломая ширину контейнера 1ch */
+    transform-origin: center center;
 }
