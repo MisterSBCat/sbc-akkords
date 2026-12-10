@@ -1367,7 +1367,10 @@ function openModal() {
 }
 
 function closeModal() {
-    stopAutoScroll();
+    if (typeof stopAutoScroll === 'function') stopAutoScroll();
+    var wrapper = document.getElementById('song-text-wrapper');
+    if (wrapper) wrapper.scrollTop = 0;
+
     document.getElementById('song-modal').style.display = 'none';
     document.getElementById('main-container').style.display = 'flex';
     setMainScrollTop(savedScrollY, false);
