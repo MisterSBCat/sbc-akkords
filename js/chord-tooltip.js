@@ -125,7 +125,7 @@
 
         if (found) {
             titleEl.textContent = 'Аккорд: ' + found.name;
-            diagEl.textContent = found.diagram;
+            diagEl.innerHTML = found.diagram.replace(/💀/g, '<span class="chord-skull">💀</span>');
         } else {
             titleEl.textContent = 'Аккорд: ' + rawText;
             diagEl.textContent = 'Схема для этого аккорда\nпока не добавлена в базу.';
