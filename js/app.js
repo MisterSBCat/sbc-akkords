@@ -837,7 +837,12 @@ function openArtistFolder(artist, modeOverride) {
     currentDbMode = modeOverride || 'internet-songs';
     var resolvedFolder = findRealArtistFolder(artist);
 
-    currentArtistFolder = CLOUD_BASE_URL + resolvedFolder + '/';
+    if (!resolvedFolder) {
+        alert('Не найдена папка для исполнителя: ' + artistName);
+        return;
+    }
+
+    currentArtistFolder = CLOUD_BASE_URL + resolvedFolder.replace(/^\/+|\/+$/g, '') + '/';
     currentArtistName = artistName;
     currentLetterFilter = null;
     currentSearchQuery = "";
@@ -860,9 +865,11 @@ function openArtistFolder(artist, modeOverride) {
 
     var titleEl = document.getElementById('list-title');
     if (titleEl) titleEl.textContent = artistName + ' — загрузка...';
-    
+
     var oldScript = document.getElementById('dynamic-db-script');
     if (oldScript) oldScript.remove();
+
+    window.songsList = null;
 
     var script = document.createElement('script');
     script.id = 'dynamic-db-script';
@@ -883,7 +890,7 @@ function openArtistFolder(artist, modeOverride) {
         document.getElementById('btn-back-artists').style.display = 'inline-block';
         document.getElementById('list-title').textContent = artistName;
         document.getElementById('song-list').innerHTML =
-            '<li>Папка «' + currentArtistFolder + '» пока не загружена в базу. Перейдите во вкладку «Все исполнители» и добавьте группу через «➕ URL».</li>';
+            '<li>Не удалось загрузить список песен («' + listUrl + '»). Проверьте подключение к интернету.</li>';
         activeSongsList = [];
         renderPagination(1);
         renderAlphabetButtons();
