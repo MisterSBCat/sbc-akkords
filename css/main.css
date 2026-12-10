@@ -1154,3 +1154,13 @@ body.gradient-bg {
     color: #ffffff;
     text-shadow: 0 0 8px rgba(0, 255, 255, 0.9);
 }
+
+.chord-skull {
+    display: inline-block;
+    width: 1ch;
+    text-align: center;
+    font-size: 0.72em;
+    line-height: 1;
+    vertical-align: middle;
+    overflow: visible;
+}
