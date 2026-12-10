@@ -1092,3 +1092,65 @@ body.gradient-bg {
 .mobile-scroll-control {
     display: none;
 }
+
+/* Всплывающая подсказка аппликатуры аккорда */
+#chord-popup-tooltip {
+    display: none;
+    position: fixed;
+    z-index: 2500;
+    background-color: rgba(12, 16, 24, 0.96);
+    border: 1px solid #00ffff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 255, 255, 0.25);
+    color: #ffffff;
+    pointer-events: auto;
+    min-width: 210px;
+}
+
+.chord-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #00ffff;
+}
+
+/* На ПК крестик скрыт (окно закрывается при уводе мыши) */
+#chord-popup-close {
+    display: none;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#chord-popup-diagram {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #ffffff;
+    white-space: pre;
+    user-select: none;
+}
+
+/* Курсор-подсказка при наведении на аккорд в песне */
+#song-text-wrapper .chord {
+    cursor: pointer;
+    border-bottom: 1px dashed rgba(0, 255, 255, 0.45);
+}
+
+#song-text-wrapper .chord:hover {
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(0, 255, 255, 0.9);
+}

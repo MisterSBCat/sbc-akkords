@@ -526,3 +526,15 @@
         padding-bottom: 4px !important;
     }
 }
+
+    #chord-popup-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        min-height: 26px;
+    }
+
+    #chord-popup-diagram {
+        font-size: 13px;
+    }
