@@ -39,7 +39,7 @@ if (bgCheckbox) {
     });
 }
 
-var currentFontSize = 16;
+var currentFontSize = isMobileAppShell() ? 12 : 16;
 var currentRawText = "";
 var currentTranspose = 0;
 var currentColumns = 3;
