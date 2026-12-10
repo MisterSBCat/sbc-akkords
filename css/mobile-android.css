@@ -10,6 +10,7 @@
 
     /* Фиксируем экран в режиме App Shell, чтобы адресная строка не вызывала скачков */
     html, body {
+        background-color: #000000;
         position: fixed;
         inset: 0;
         width: 100%;
