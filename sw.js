@@ -1,7 +1,10 @@
-const CACHE_NAME = 'sbc-akkords-v3';
+const CACHE_NAME = 'sbc-akkords-v4';
 const URLS_TO_CACHE = [
   '/sbc-akkords/',
-  '/sbc-akkords/index.html'
+  '/sbc-akkords/index.html',
+  '/sbc-akkords/css/main.css',
+  '/sbc-akkords/css/mobile-android.css',
+  '/sbc-akkords/js/app.js'
 ];
 
 self.addEventListener('install', event => {
@@ -22,23 +25,23 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // Для HTML-страниц (/sbc-akkords/ и index.html) сначала берём свежую версию с сервера,
-  // а если нет интернета — отдаём из кеша (нужно для работы APK в офлайне и PWABuilder)
-  if (event.request.mode === 'navigate' || event.request.url.endsWith('.html') || event.request.url.endsWith('/sbc-akkords/')) {
-    event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
-          return response;
-        })
-        .catch(() => caches.match(event.request))
-    );
+  if (event.request.method !== 'GET') return;
+
+  // Внешние базы из Яндекс Облака отдаём напрямую из сети без вмешательства SW
+  if (event.request.url.includes('yandexcloud.net')) {
     return;
   }
 
-  // Для всех остальных файлов — стандартная логика
+  // Для HTML, JS и CSS сначала запрашиваем свежую версию с сервера, а при офлайне — берём из кеша
   event.respondWith(
-    caches.match(event.request).then(response => response || fetch(event.request))
+    fetch(event.request)
+      .then(response => {
+        if (response && response.status === 200) {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
