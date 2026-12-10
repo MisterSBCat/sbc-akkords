@@ -887,7 +887,7 @@ body.gradient-bg {
     height: 100%;
     margin: 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; /* Моноширинный шрифт для точного выравнивания аккордов */
-    font-size: 16px;
+    font-size: 12px;
     font-weight: 400;
     line-height: 1.4;
     color: #FFFFFF;
