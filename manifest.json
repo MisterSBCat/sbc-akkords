@@ -9,7 +9,7 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "/sbc-akkords/icon-512.png",
+      "src": "/sbc-akkords/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
