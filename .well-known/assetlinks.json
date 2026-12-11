@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.mistersbcat.twa",
-        "sha256_cert_fingerprints": ["D6:72:E0:D6:F7:F9:64:D5:6C:5E:76:44:CE:80:45:E6:94:63:6F:51:EC:ED:3A:C7:CD:A8:AA:22:DC:68:CD:5A"]
+        "sha256_cert_fingerprints": ["C1:69:89:4A:41:98:D4:C6:BC:69:29:69:D9:70:A1:72:FA:41:FD:3C:53:53:2C:3C:99:5D:91:21:66:C6:23:E9"]
       }
     }]
