@@ -1459,8 +1459,8 @@ function stepAutoScroll(now) {
     _autoScrollLastTime = now;
     if (dt > 0.1) dt = 0.016; // Защита от скачка при сворачивании вкладки
 
-    // Скорость: от ~12 px/сек на "1" до ~120 px/сек на "10"
-    var pxPerSec = autoScrollSpeed * 4;
+    // Скорость: от ~2 px/сек на "1" до ~20 px/сек на "10"
+    var pxPerSec = autoScrollSpeed * 2;
     _autoScrollAccumulator += pxPerSec * dt;
 
     if (_autoScrollAccumulator >= 1) {
