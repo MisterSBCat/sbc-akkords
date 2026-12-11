@@ -31,6 +31,12 @@ function setMainScrollTop(y, smooth) {
 
 const bgCheckbox = document.getElementById('toggle-bg-btn');
 if (bgCheckbox) {
+    // На мобильных устройствах изначально выключаем основной фон (включаем gradient-bg)
+    if (isMobileAppShell()) {
+        bgCheckbox.checked = false;
+        document.body.classList.add('gradient-bg');
+    }
+
     bgCheckbox.addEventListener('change', () => {
         document.body.classList.toggle('gradient-bg', !bgCheckbox.checked);
         if (!isMobileAppShell()) {
