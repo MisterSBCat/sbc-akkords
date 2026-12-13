@@ -1117,7 +1117,7 @@ body.gradient-bg {
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     padding-bottom: 5px;
     margin-bottom: 6px;
-    font-size: 13px;
+    font-size: 10px;
     font-weight: 700;
     color: #00ffff;
 }
@@ -1138,7 +1138,7 @@ body.gradient-bg {
 #chord-popup-diagram {
     margin: 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 13px;
+    font-size: 10px;
     line-height: 1.35;
     color: #ffffff;
     white-space: pre;
