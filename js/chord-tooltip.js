@@ -252,9 +252,19 @@
 
         if (found) {
             titleEl.textContent = '' + found.name;
+                    if (found) {
+                        titleEl.textContent = found.name;
+                        var cleanDiagram = found.diagram.replace(/^\r?\n/, '');
+                        diagEl.innerHTML = cleanDiagram.replace(/💀/g, '<span class="chord-skull">💀</span>');
+                    }
             diagEl.innerHTML = found.diagram.replace(/💀/g, '<span class="chord-skull">💀</span>');
         } else {
             titleEl.textContent = '' + rawText;
+                    if (found) {
+                        titleEl.textContent = found.name;
+                        var cleanDiagram = found.diagram.replace(/^\r?\n/, '');
+                        diagEl.innerHTML = cleanDiagram.replace(/💀/g, '<span class="chord-skull">💀</span>');
+                    }
             diagEl.textContent = 'Схема для этого аккорда\nпока не добавлена в базу.';
         }
 
