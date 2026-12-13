@@ -251,10 +251,10 @@
         var diagEl = document.getElementById('chord-popup-diagram');
 
         if (found) {
-            titleEl.textContent = 'Аккорд: ' + found.name;
+            titleEl.textContent = '' + found.name;
             diagEl.innerHTML = found.diagram.replace(/💀/g, '<span class="chord-skull">💀</span>');
         } else {
-            titleEl.textContent = 'Аккорд: ' + rawText;
+            titleEl.textContent = '' + rawText;
             diagEl.textContent = 'Схема для этого аккорда\nпока не добавлена в базу.';
         }
 
