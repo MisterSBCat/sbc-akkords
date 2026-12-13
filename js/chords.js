@@ -10,8 +10,8 @@ var CHORD_MAP = {
     'G': 7,
     'G#': 8, 'Ab': 8,
     'A': 9,
-    'A#': 10, 'Bb': 10, 'B': 10,
-    'H': 11, 'Cb': 11
+    'A#': 10, 'Bb': 10,
+    'H': 11, 'B': 11, 'Cb': 11
 };
 
 var RX_SEP = /[\s()|\[\]]+/;
@@ -36,6 +36,15 @@ function isChordLine(line) {
     return hasAtLeastOneChord;
 }
 
+function normalizeBtoH(line) {
+    RX_TRANSPOSE.lastIndex = 0;
+    return line.replace(RX_TRANSPOSE, function(match, prefix, root, suffix, bass, spaces) {
+        var newRoot = (root === 'B') ? 'H' : root;
+        var newBass = bass ? '/' + (bass === 'B' ? 'H' : bass) : '';
+        return prefix + newRoot + suffix + newBass + spaces;
+    });
+}
+
 function shiftNote(note, semitones) {
     if (!(note in CHORD_MAP)) return note;
     var index = CHORD_MAP[note];
@@ -45,7 +54,7 @@ function shiftNote(note, semitones) {
 }
 
 function transposeLine(line, semitones) {
-    if (semitones === 0) return line;
+    if (semitones === 0) return normalizeBtoH(line);
     RX_TRANSPOSE.lastIndex = 0;
     return line.replace(RX_TRANSPOSE, function(match, prefix, root, suffix, bass, spaces) {
         var oldChord = root + suffix + (bass ? '/' + bass : '');
@@ -71,14 +80,29 @@ function transposeLine(line, semitones) {
     });
 }
 
-function highlightChordsInLine(line) {
-    var safeLine = line
+function escapeHtml(text) {
+    return text
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+}
 
+function highlightChordsInLine(line) {
+    var safeLine = escapeHtml(line);
     RX_HIGHLIGHT.lastIndex = 0;
     return safeLine.replace(RX_HIGHLIGHT, '$1<span class="chord">$2</span>');
+}
+
+function renderLinesToHtml(linesArray) {
+    var htmlLines = [];
+    for (var i = 0; i < linesArray.length; i++) {
+        if (isChordLine(linesArray[i]) && linesArray[i].trim().length > 0) {
+            htmlLines.push(highlightChordsInLine(linesArray[i]));
+        } else {
+            htmlLines.push(escapeHtml(linesArray[i]));
+        }
+    }
+    return htmlLines.join('\n');
 }
 
 function changeTranspose(delta) {
@@ -118,7 +142,7 @@ function distributeColumns() {
     var lines = currentRawText.replace(/\r\n/g, '\n').split('\n');
     var processedLines = [];
     for (var i = 0; i < lines.length; i++) {
-        if (currentTranspose !== 0 && isChordLine(lines[i])) {
+        if (isChordLine(lines[i])) {
             processedLines.push(transposeLine(lines[i], currentTranspose));
         } else {
             processedLines.push(lines[i]);
@@ -131,31 +155,12 @@ function distributeColumns() {
         var preMobile = document.createElement('pre');
         preMobile.className = 'song-column';
         preMobile.style.fontSize = currentFontSize + 'px';
-
-        var mobileHtmlLines = [];
-        for (var m = 0; m < processedLines.length; m++) {
-            if (isChordLine(processedLines[m]) && processedLines[m].trim().length > 0) {
-                mobileHtmlLines.push(highlightChordsInLine(processedLines[m]));
-            } else {
-                mobileHtmlLines.push(
-                    processedLines[m]
-                        .replace(/&/g, "&amp;")
-                        .replace(/</g, "&lt;")
-                        .replace(/>/g, "&gt;")
-                );
-            }
-        }
-        preMobile.innerHTML = mobileHtmlLines.join('\n');
+        preMobile.innerHTML = renderLinesToHtml(processedLines);
         wrapper.appendChild(preMobile);
         return;
     }
     // ----------------------------------------------------------------------
 
-    wrapper.style.gap = currentColumns >= 4 ? '14px' : '24px';
-
-    // ... дальше идёт код для ПК без изменений
-    var wrapper = document.getElementById('song-text-wrapper');
-    wrapper.innerHTML = '';
     wrapper.style.gap = currentColumns >= 4 ? '14px' : '24px';
 
     var columns = [];
@@ -168,17 +173,6 @@ function distributeColumns() {
         }
         wrapper.appendChild(pre);
         columns.push(pre);
-    }
-
-    var lines = currentRawText.replace(/\r\n/g, '\n').split('\n');
-
-    var processedLines = [];
-    for (var i = 0; i < lines.length; i++) {
-        if (currentTranspose !== 0 && isChordLine(lines[i])) {
-            processedLines.push(transposeLine(lines[i], currentTranspose));
-        } else {
-            processedLines.push(lines[i]);
-        }
     }
 
     var lineHeightPx = currentFontSize * 1.4;
@@ -203,21 +197,7 @@ function distributeColumns() {
         }
 
         var chunk = processedLines.slice(startIndex, endIndex);
-        var htmlLines = [];
-        for (var k = 0; k < chunk.length; k++) {
-            if (isChordLine(chunk[k]) && chunk[k].trim().length > 0) {
-                htmlLines.push(highlightChordsInLine(chunk[k]));
-            } else {
-                htmlLines.push(
-                    chunk[k]
-                        .replace(/&/g, "&amp;")
-                        .replace(/</g, "&lt;")
-                        .replace(/>/g, "&gt;")
-                );
-            }
-        }
-
-        columns[c].innerHTML = htmlLines.join('\n');
+        columns[c].innerHTML = renderLinesToHtml(chunk);
         startIndex = endIndex;
     }
 }
