@@ -1225,7 +1225,7 @@ function renderList(customPrefix) {
 
             li.appendChild(titleSpan);
             li.appendChild(favBtn);
-            li.onclick = function() { (normalizedSongObj); };
+            li.onclick = function() { loadSong(normalizedSongObj); };
             listElement.appendChild(li);
         })(pageSongs[j]);
     }
