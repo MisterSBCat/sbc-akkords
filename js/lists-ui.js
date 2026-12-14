@@ -638,7 +638,7 @@ function renderList(customPrefix) {
     if (!activeSongsList || activeSongsList.length === 0) {
         if (titleElement) titleElement.textContent = baseTitle + ' (0)';
         listElement.innerHTML = currentDbMode === 'favorites'
-            ? '<li>В избранном пока нет песен. Нажмите на череп с крыльями у любой песни, чтобы добавить её сюда.</li>'
+            ? '<li>В избранном пока нет песен. Нажмите на иконку черепа с крыльями у любой песни, чтобы добавить её сюда.</li>'
             : '<li>Список песен пуст или файл songs_list.js не найден.</li>';
         renderPagination(1);
         return;
