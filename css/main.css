@@ -1089,8 +1089,44 @@ body.gradient-bg {
     background-color: #3b3b50;
 }
 
-.mobile-scroll-control {
+/* Кнопки скорости на ПК скрыты, пока не нажата кнопка «Прокрутка» */
+.scroll-speed-control {
     display: none;
+}
+
+#song-modal.desktop-scroll-active .scroll-speed-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#song-modal.desktop-scroll-active #btn-toggle-pc-scroll {
+    background-color: rgba(0, 255, 255, 0.25);
+    box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+/* В режиме прокрутки на ПК скрываем выбор 3/4/5 столбцов */
+#song-modal.desktop-scroll-active #btn-columns,
+#song-modal.desktop-scroll-active #columns-divider {
+    display: none;
+}
+
+/* Включаем вертикальную прокрутку и один столбец на ПК */
+#song-modal.desktop-scroll-active #song-text-wrapper {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: 60px;
+}
+
+#song-modal.desktop-scroll-active .song-column {
+    flex: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    border-right: none;
+    padding-right: 0;
 }
 
 /* Всплывающая подсказка аппликатуры аккорда */
