@@ -1225,7 +1225,7 @@ function renderList(customPrefix) {
 
             li.appendChild(titleSpan);
             li.appendChild(favBtn);
-            li.onclick = function() { loadSong(normalizedSongObj); };
+            li.onclick = function() { (normalizedSongObj); };
             listElement.appendChild(li);
         })(pageSongs[j]);
     }
@@ -1296,7 +1296,9 @@ function loadSong(song, forcePublic) {
         ? packPath.replace(CLOUD_BASE_URL, encBaseUrl)
         : packPath;
 
-    if (_artistPacksCache[targetPackUrl]) {
+    var isTopPack = (targetPackUrl.indexOf('/my_top/') !== -1);
+
+    if (!isTopPack && _artistPacksCache[targetPackUrl]) {
         var cachedText = findSongTextInPack(_artistPacksCache[targetPackUrl], songKey, songTitle);
         if (cachedText !== null) {
             document.getElementById('modal-title').textContent = songTitle;
@@ -1315,7 +1317,9 @@ function loadSong(song, forcePublic) {
 
     var script = document.createElement('script');
     script.id = 'dynamic-song-script';
-    script.src = targetPackUrl;
+    script.src = isTopPack
+        ? (targetPackUrl + '?t=' + Math.floor(Date.now() / 60000))
+        : targetPackUrl;
 
     script.onload = async function() {
         document.getElementById('modal-title').textContent = songTitle;
