@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sbc-akkords-v1.4.2';
+const CACHE_NAME = 'sbc-akkords-v1.4.4';
 const URLS_TO_CACHE = [
   '/sbc-akkords/',
   '/sbc-akkords/index.html',
@@ -18,7 +18,11 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
       Promise.allSettled(
-        URLS_TO_CACHE.map(url => cache.add(url).catch(() => null))
+        URLS_TO_CACHE.map(url =>
+          fetch(url, { cache: 'no-store' })
+            .then(res => (res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
       )
     )
   );
@@ -37,16 +41,15 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
-  // Внешние базы из Яндекс Облака отдаём напрямую из сети без вмешательства SW
   if (event.request.url.includes('yandexcloud.net')) {
     return;
   }
 
-  // Для локальных файлов сайта: сначала свежая версия с сервера, при офлайне — из кэша
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then(response => {
-        if (response && response.status === 200 && response.type === 'basic') {
+        const contentLength = response.headers.get('content-length');
+        if (response && response.status === 200 && response.type === 'basic' && contentLength !== '0') {
           const responseClone = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
         }
