@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sbc-akkords-v1.4.9';
+const CACHE_NAME = 'sbc-akkords-v1.4.11';
 const URLS_TO_CACHE = [
   '/sbc-akkords/',
   '/sbc-akkords/index.html',
@@ -9,6 +9,7 @@ const URLS_TO_CACHE = [
   '/sbc-akkords/js/chords.js',
   '/sbc-akkords/js/crypto-loader.js',
   '/sbc-akkords/js/cloud-db.js',
+  '/sbc-akkords/js/navigation-ui.js',
   '/sbc-akkords/js/lists-ui.js',
   '/sbc-akkords/js/song-modal.js',
   '/sbc-akkords/js/app.js',
