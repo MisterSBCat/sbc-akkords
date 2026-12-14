@@ -149,14 +149,15 @@ function distributeColumns() {
         }
     }
 
-    // --- НА ТЕЛЕФОНЕ ВЫВОДИМ ВСЮ ПЕСНЮ ЦЕЛИКОМ В ОДНУ КОЛОНКУ БЕЗ ОБРЕЗКИ ---
-    if (typeof isMobileAppShell === 'function' && isMobileAppShell()) {
+    // --- НА ТЕЛЕФОНЕ ИЛИ В РЕЖИМЕ ПРОКРУТКИ НА ПК ВЫВОДИМ ВСЮ ПЕСНЮ В 1 КОЛОНКУ ---
+    if ((typeof isMobileAppShell === 'function' && isMobileAppShell()) ||
+        (typeof isDesktopScrollMode !== 'undefined' && isDesktopScrollMode)) {
         wrapper.style.gap = '0';
-        var preMobile = document.createElement('pre');
-        preMobile.className = 'song-column';
-        preMobile.style.fontSize = currentFontSize + 'px';
-        preMobile.innerHTML = renderLinesToHtml(processedLines);
-        wrapper.appendChild(preMobile);
+        var preSingle = document.createElement('pre');
+        preSingle.className = 'song-column';
+        preSingle.style.fontSize = currentFontSize + 'px';
+        preSingle.innerHTML = renderLinesToHtml(processedLines);
+        wrapper.appendChild(preSingle);
         return;
     }
     // ----------------------------------------------------------------------
